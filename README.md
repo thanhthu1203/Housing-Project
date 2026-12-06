@@ -102,8 +102,3 @@ Alternatively set CHROME_EXECUTABLE to an existing compatible Chromium/headless-
 | report/                              | English report, LaTeX source and current-app figure exports                                 |
 | docs/DEFENSE_QA_VI.md                | Twenty Vietnamese defence Q&A pairs and demo sequence                                       |
 
-## Report and licence
-
-The report is English, A4, 11 pt, 1.15 spacing, at most 30 pages. Generate source with `python scripts/build_report.py`, then compile report/report.tex using Tectonic or Overleaf pdfLaTeX. The source ZIP needs no Python to compile. Run `python scripts/build_defense.py`, `python scripts/validate_artifacts.py` and `python scripts/package_project.py` to refresh the remaining delivery files after validation.
-
-Original code and the accepted AmesHousing source carry GPL-2; D3 has its retained ISC licence. See DATA_SOURCES.md and LICENSE. AI assisted the implementation and writing. Automated checks were executed; human student author review is pending. Add authorship/course details and independently understand and reproduce the work before submission. No external AI service runs in this application.
