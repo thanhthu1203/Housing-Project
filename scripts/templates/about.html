@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Learn what HouseLens does, where its Ames housing data comes from, and how to use every feature in the home explorer."
+    />
+    <title>About this project · HouseLens</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/about.css" />
+  </head>
+  <body class="about-page">
+    <a href="#about-content" class="skip">Skip to project guide</a>
+    <header class="about-header">
+      <nav aria-label="Project navigation">
+        <a class="about-brand" href="index.html">⌂ HouseLens</a>
+        <a href="index.html">Back to home explorer ↗</a>
+      </nav>
+    </header>
+
+    <main id="about-content" class="about-shell">
+      <!-- Project introduction: what it does and why it matters. -->
+      <section class="about-hero" aria-labelledby="about-title">
+        <p class="eyebrow">ROOMS. LOCATION. AMENITIES. HISTORICAL PRICES.</p>
+        <h1 id="about-title">About this project</h1>
+        <p class="about-lead">
+          HouseLens helps you explore recorded house prices and see what different homes
+          offer at a similar price.
+        </p>
+        <p>
+          Choose a group of historical sales, inspect a property's facts, and compare its
+          rooms, area, location and amenities with other houses in the same price window.
+          One optional Ridge estimator supports edited feature scenarios.
+        </p>
+        <div class="about-facts" aria-label="Dataset at a glance">
+          <div><strong>2,930</strong><span>recorded sales</span></div>
+          <div><strong>82</strong><span>original fields</span></div>
+          <div><strong>2006–2010</strong><span>sale years</span></div>
+          <div><strong>Ames, Iowa</strong><span>United States</span></div>
+        </div>
+      </section>
+
+      <nav class="about-toc" aria-label="On this page">
+        <a href="#project-purpose">Purpose and role</a>
+        <a href="#project-data">Data and units</a>
+        <a href="#index-guide">Every feature in index.html</a>
+        <a href="#project-technology">How it is built</a>
+        <a href="#project-limits">Interpretation limits</a>
+      </nav>
+
+      <section id="project-purpose" class="about-section" aria-labelledby="purpose-title">
+        <p class="eyebrow">01 / PURPOSE AND ROLE</p>
+        <h2 id="purpose-title">
+          Make historical property comparisons easier to understand.
+        </h2>
+        <p>
+          The project combines data science with interactive visualization. Data
+          preparation makes the source auditable; descriptive statistics summarise
+          recorded sales; a transparent price-neighbour search finds comparable price
+          groups; D3 shows the differences; and one Ridge model provides an optional
+          estimate.
+        </p>
+        <div class="about-columns">
+          <article>
+            <h3>For the person exploring homes</h3>
+            <p>
+              See which properties sold near a chosen price and compare the trade-offs in
+              bedrooms, living area, neighbourhood, age and recorded amenities.
+            </p>
+          </article>
+          <article>
+            <h3>For a student or analyst</h3>
+            <p>
+              Follow a reproducible workflow from source validation to interactive charts,
+              inspect the meanings of each field, and explain the logic behind the
+              results.
+            </p>
+          </article>
+        </div>
+        <p>
+          HouseLens is an educational historical explorer. Its useful output is a clearer
+          comparison of the recorded transactions, with the source coverage and
+          uncertainty kept visible.
+        </p>
+      </section>
+
+      <section id="project-data" class="about-section" aria-labelledby="data-title">
+        <p class="eyebrow">02 / DATA USED</p>
+        <h2 id="data-title">The full Ames Housing dataset.</h2>
+        <p>
+          The source is the <strong>ames_raw</strong> table from the CRAN
+          <strong>AmesHousing 0.0.4</strong> package, based on De Cock's Ames study. It
+          contains 2,930 residential sales and 82 original columns; it is the full source
+          rather than the 1,460-row competition training subset. The accepted package
+          declares GPL-2; the project retains its source archive, dictionary, licence and
+          file hashes.
+        </p>
+        <div class="table-scroll">
+          <table>
+            <caption>
+              Units and definitions used throughout the explorer.
+            </caption>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Meaning</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>SalePrice</td>
+                <td>
+                  Observed historical sale price, in US dollars. No inflation adjustment
+                  is applied.
+                </td>
+              </tr>
+              <tr>
+                <td>YearSold</td>
+                <td>Year of the recorded transaction, from 2006 to 2010.</td>
+              </tr>
+              <tr>
+                <td>Area</td>
+                <td>
+                  Square feet (sq ft), including above-ground living area and lot area.
+                </td>
+              </tr>
+              <tr>
+                <td>Bedrooms / rooms / bathrooms</td>
+                <td>
+                  Bedrooms and full bathrooms above ground; total above-ground rooms
+                  exclude bathrooms.
+                </td>
+              </tr>
+              <tr>
+                <td>Neighbourhood</td>
+                <td>
+                  The source's Ames neighbourhood category. It is not a street address or
+                  a distance to services.
+                </td>
+              </tr>
+              <tr>
+                <td>Finish quality</td>
+                <td>
+                  OverallQual: a material/finish quality rating from 1 to 10, not
+                  percentage construction completion.
+                </td>
+              </tr>
+              <tr>
+                <td>Age at sale</td>
+                <td>
+                  Sale year minus construction year, referring to the historical
+                  transaction.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="about-source-links">
+          Sources:
+          <a
+            href="https://cran.r-project.org/package=AmesHousing"
+            target="_blank"
+            rel="noopener noreferrer"
+            >CRAN AmesHousing</a
+          >
+          ·
+          <a
+            href="https://jse.amstat.org/v19n3/decock.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            >De Cock (2011)</a
+          >. Detailed provenance is also included in DATA_SOURCES.md in the project
+          download.
+        </p>
+      </section>
+
+      <!-- The guide follows the actual controls and panels on index.html. -->
+      <section id="index-guide" class="about-section" aria-labelledby="guide-title">
+        <p class="eyebrow">03 / INDEX.HTML FEATURE GUIDE</p>
+        <h2 id="guide-title">What each part of the home explorer does.</h2>
+        <p>
+          The controls and panels share one filter state. Their counts describe the
+          matching recorded sales; the optional estimate never changes the observed
+          prices.
+        </p>
+
+        <article id="guide-filters" class="feature-guide" data-guide-for="filters">
+          <h3>1. Find homes: the filter panel</h3>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Control</th>
+                  <th>How to use it</th>
+                  <th>What changes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Neighbourhoods</td>
+                  <td>
+                    Select All or one/more source codes. Use Cmd/Ctrl for multiple
+                    choices.
+                  </td>
+                  <td>
+                    Keep sales in the chosen areas. Selecting no areas produces an empty
+                    selection.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Bedrooms above ground</td>
+                  <td>Choose a bedroom count or Any bedroom count.</td>
+                  <td>Keep houses with that recorded count.</td>
+                </tr>
+                <tr>
+                  <td>Observed price range</td>
+                  <td>Enter minimum and maximum historical USD.</td>
+                  <td>
+                    Keep recorded prices inside the range. A minimum above the maximum
+                    shows an input warning.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Material &amp; finish quality</td>
+                  <td>Choose a valid minimum and maximum from 1 to 10.</td>
+                  <td>Keep houses within that OverallQual range.</td>
+                </tr>
+                <tr>
+                  <td>Living-area selection</td>
+                  <td>
+                    Drag the strip below the area scatter; use Clear area selection to
+                    remove it.
+                  </td>
+                  <td>Keep houses within the brushed living-area interval.</td>
+                </tr>
+                <tr>
+                  <td>Show log price on scatter</td>
+                  <td>
+                    Toggle between USD and natural-log USD on that chart's vertical axis.
+                  </td>
+                  <td>
+                    Change the display scale; recorded prices, filters and summary values
+                    stay the same.
+                  </td>
+                </tr>
+                <tr>
+                  <td>Reset all filters</td>
+                  <td>Restore the full source selection and clear the selected house.</td>
+                  <td>
+                    Reset the charts, comparison settings and optional scenario form.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <article id="guide-summary" class="feature-guide" data-guide-for="summary-cards">
+          <h3>2. The four summary cards</h3>
+          <ul>
+            <li>
+              <strong>Matching historical sales:</strong> the number of records remaining
+              after filtering.
+            </li>
+            <li>
+              <strong>Median observed sale price:</strong> the middle recorded price in
+              the current group.
+            </li>
+            <li>
+              <strong>Mean observed sale price:</strong> total recorded prices divided by
+              the number of matching sales.
+            </li>
+            <li>
+              <strong>Median living area:</strong> the middle above-ground living area, in
+              square feet.
+            </li>
+          </ul>
+          <p>
+            These describe observed transactions. An empty group displays N/A for the
+            summaries that have no value.
+          </p>
+        </article>
+
+        <article id="guide-scatter" class="feature-guide" data-guide-for="scatter">
+          <h3>3. Area versus observed sale price</h3>
+          <p>
+            Each point is one recorded sale. The horizontal axis is above-ground living
+            area; the vertical axis is observed price; the sequential colour scale
+            represents finish quality. Hover or focus a point for its values, then click
+            it or press Enter/Space to open the property profile. Left/right arrows move
+            between points.
+          </p>
+          <p>
+            The strip under the x-axis selects an area range without covering the
+            selectable points. The scatter data table exposes exact values for the
+            matching houses.
+          </p>
+        </article>
+
+        <article
+          id="guide-distribution"
+          class="feature-guide"
+          data-guide-for="feature-distribution"
+        >
+          <h3>4. Observed price distribution</h3>
+          <p>
+            The histogram groups the current observed prices into ten ranges and counts
+            how many sales fall in each. It helps you see where the selected transactions
+            are concentrated and how long the high-price tail is. Its table lists each
+            price interval and count.
+          </p>
+        </article>
+
+        <article id="guide-profile" class="feature-guide" data-guide-for="house-panel">
+          <h3>5. Property profile and recorded sale</h3>
+          <p>
+            Selecting a house opens rooms, bathrooms, neighbourhood, area, finish quality,
+            condition, construction/remodel years, age at sale, garage information, style
+            and parcel ID. Expand All recorded property attributes to see the 82 original
+            fields. Missing source values are labelled Not recorded.
+          </p>
+          <p>
+            The recorded-sale card shows the month/year, price, transaction type and
+            condition. Each PID appears once in this dataset, so the profile has one
+            recorded sale rather than a complete purchase history. A house opened from
+            all-source comparisons may sit outside your chart filters; the profile states
+            that explicitly while keeping your filters in place.
+          </p>
+        </article>
+
+        <article
+          id="guide-similar-price"
+          class="feature-guide"
+          data-guide-for="comparable-body"
+        >
+          <h3>6. Homes at a similar price</h3>
+          <p>
+            Choose exactly the same observed price or a window of ±5%, ±10% or ±20%.
+            Candidate houses can come from all source sales or only the current dashboard
+            filters. The selected house is excluded from the alternatives.
+          </p>
+          <p>
+            Up to six alternatives are ordered by absolute sale-price difference, then
+            living-area difference, then ID. The table compares actual price, percentage
+            price difference, bedrooms, rooms, full bathrooms, neighbourhood, living area,
+            quality, age and sale year. Click Open to inspect a different house and use it
+            as the new comparison anchor.
+          </p>
+          <p>
+            When no house meets the stated window, the explorer shows a no-match message.
+            It does not silently widen the price range.
+          </p>
+        </article>
+
+        <article id="guide-amenities" class="feature-guide" data-guide-for="amenities">
+          <h3>7. The same-price amenity matrix</h3>
+          <p>
+            Columns are the selected house and its price neighbours. Rows compare
+            <strong
+              >central air, garage, basement, fireplace, outdoor deck, porch/sunroom and
+              pool</strong
+            >, using original source fields. Cells show availability plus recorded
+            quantities, such as garage spaces or square feet.
+          </p>
+          <div class="about-state-key">
+            <span>✓ Yes: recorded presence</span
+            ><span>— No: recorded zero or absence</span
+            ><span>? Unknown: insufficient information</span>
+          </div>
+          <p>
+            Colour is supplemented by text. Hover or focus a cell for its full source
+            detail, or open the amenity comparison table. Clicking a house heading opens
+            that property. Porch values can be partial when only some source components
+            are recorded; the detail indicates recorded area.
+          </p>
+          <p>
+            These are amenities of the house. Nearby schools, transport and other
+            neighbourhood services are not provided by the source.
+          </p>
+        </article>
+
+        <article
+          id="guide-estimate"
+          class="feature-guide"
+          data-guide-for="optional-estimate"
+        >
+          <h3>8. Optional estimated price: one Ridge scenario</h3>
+          <p>
+            The estimation panel is closed initially. Opening it shows one Ridge estimate
+            and 18 editable model inputs, starting from the selected historical house.
+            Change the inputs and choose Estimate this scenario; Use selected house values
+            restores those form values.
+          </p>
+          <p>
+            The browser uses the same exported Ridge parameters. It does not fit another
+            model or call an AI service. The estimate is based on historical Ames
+            patterns, not a current or future-market forecast. Editing the scenario does
+            not replace the actual sale price or change the observed-price anchor used for
+            comparison.
+          </p>
+          <details>
+            <summary>What are the 18 inputs?</summary>
+            <p>
+              Size: GrLivArea, TotalBsmtSF, 1stFlrSF, GarageArea and LotArea. Rooms:
+              BedroomAbvGr, FullBath and TotRmsAbvGrd. Quality: OverallQual, OverallCond
+              and KitchenQual. Years: YearBuilt and YearRemodAdd. Other: Fireplaces.
+              Categories: Neighborhood, HouseStyle, BldgType and CentralAir.
+            </p>
+          </details>
+        </article>
+
+        <article
+          id="guide-neighbourhoods"
+          class="feature-guide"
+          data-guide-for="neighborhood"
+        >
+          <h3>9. Observed neighbourhood medians</h3>
+          <p>
+            The horizontal bars sort neighbourhoods by the median observed price in the
+            current selection and show each group's transaction count. Click a bar or
+            activate it with Enter/Space to filter to that neighbourhood. The table also
+            provides the mean and count.
+          </p>
+          <p>
+            These are unadjusted group summaries. Differences can reflect the mix of area,
+            quality, age and other characteristics; the bars do not isolate a causal
+            effect of location.
+          </p>
+        </article>
+
+        <article id="guide-years" class="feature-guide" data-guide-for="yearly-price">
+          <h3>10. Average sale price by year: 2006–2010</h3>
+          <p>
+            For each YearSold, the line uses the sum of matching actual SalePrice values
+            divided by the number of transactions that year. Point labels include the
+            yearly count. All cohort filters update this view.
+          </p>
+          <p>
+            A year with no matching sales has N/A, no point and a gap in the line.
+            Different years contain different houses, so this is a comparison of
+            transaction averages rather than the appreciation of a fixed house or a
+            constant-quality price index.
+          </p>
+        </article>
+
+        <article
+          id="guide-tables"
+          class="feature-guide"
+          data-guide-for="tables-and-status"
+        >
+          <h3>11. Data tables, status and keyboard access</h3>
+          <p>
+            Each chart has a table alternative for exact values. The status and footer
+            show the number of matching records. Invalid ranges show a warning, and empty
+            selections clear the affected charts and summaries. Native controls, focusable
+            points, peer buttons and matrix headings provide keyboard paths; wide charts
+            and tables scroll inside their panels on small screens.
+          </p>
+        </article>
+      </section>
+
+      <section
+        id="project-technology"
+        class="about-section"
+        aria-labelledby="technology-title"
+      >
+        <p class="eyebrow">04 / HOW THE PARTS WORK TOGETHER</p>
+        <h2 id="technology-title">A clear role for each layer.</h2>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Part</th>
+                <th>Role</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>HTML and CSS</td>
+                <td>
+                  Structure the controls, charts, tables, property profile and responsive
+                  layout.
+                </td>
+              </tr>
+              <tr>
+                <td>JavaScript analytical core</td>
+                <td>
+                  Filter records, calculate summaries and yearly means, find price
+                  neighbours and interpret original amenity readings.
+                </td>
+              </tr>
+              <tr>
+                <td>D3.js</td>
+                <td>
+                  Map those calculated values to interactive SVG points, lines, bars and
+                  matrix cells.
+                </td>
+              </tr>
+              <tr>
+                <td>Application controller</td>
+                <td>
+                  Keep one shared state and coordinate filter changes, chart updates and
+                  property selection.
+                </td>
+              </tr>
+              <tr>
+                <td>Property and estimator modules</td>
+                <td>
+                  Render source facts/comparisons separately from the optional 18-feature
+                  Ridge form.
+                </td>
+              </tr>
+              <tr>
+                <td>Python pipeline</td>
+                <td>
+                  Validate data, prepare the frozen train/test split, fit the single Ridge
+                  model and export auditable results.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The source files are organised by responsibility and use consistent formatting
+          and explanatory comments. The standalone HTML is a generated viewing copy; the
+          editable HTML, CSS and JavaScript live in the dist folder.
+        </p>
+      </section>
+
+      <section id="project-limits" class="about-section" aria-labelledby="limits-title">
+        <p class="eyebrow">05 / READ THE RESULTS IN CONTEXT</p>
+        <h2 id="limits-title">What the source can support.</h2>
+        <p>
+          The evidence covers one city and a historical period, in nominal USD. It does
+          not supply current prices, exact street addresses, owners, full purchase
+          histories, house photographs or verified nearby-service measures. Similar prices
+          do not imply equivalent properties, and a recorded Unknown is not proof of
+          absence.
+        </p>
+        <p>
+          Neighbourhood can proxy for unobserved socio-economic factors. Descriptive
+          comparisons and Ridge coefficients are associations, not causal effects or
+          transaction appraisals. More recent local data and independent validation would
+          be needed for another market.
+        </p>
+      </section>
+
+      <section class="about-section" aria-labelledby="study-notes-title">
+        <h2 id="study-notes-title">Optional analysis notes</h2>
+        <p>
+          For a course presentation or a closer technical review, the following notes
+          retain the study's source, preprocessing and single-model methodology.
+        </p>
+        <details class="study-notes">
+          <summary>Read the detailed analytical methodology</summary>
+          <!-- STUDY_NOTES -->
+        </details>
+      </section>
+      <footer class="about-footer">
+        <p>HouseLens · Historical Ames Housing explorer · Educational analysis.</p>
+        <p><a href="index.html">Return to the home explorer</a></p>
+      </footer>
+    </main>
+  </body>
+</html>

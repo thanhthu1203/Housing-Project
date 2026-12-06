@@ -1,0 +1,19 @@
+{
+  "python": "3.12.16",
+  "node": "v24.22.3",
+  "packages": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "cairosvg": "2.7.1",
+    "reportlab": "4.4.9",
+    "pymupdf": "1.26.6",
+    "playwright": "1.62.0"
+  },
+  "optional_source_extractor": "pyreadr 0.5.4 is pinned for fresh archive extraction; the validated pipeline uses the included CSV.",
+  "formatters": {
+    "prettier": "3.6.2",
+    "black": "25.1.0"
+  }
+}

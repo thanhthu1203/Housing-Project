@@ -1,0 +1,18 @@
+{
+  "name": "houselens-hedonic",
+  "version": "3.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/core.test.js",
+    "crosscheck": "node scripts/crosscheck.mjs",
+    "format": "prettier --write \"dist/**/*.{html,css,js}\" \"scripts/templates/*.html\" \"scripts/*.mjs\" \"tests/*.js\" \"config/*.json\" \"*.json\" \"*.md\" \"docs/*.md\"",
+    "format:check": "prettier --check \"dist/**/*.{html,css,js}\" \"scripts/templates/*.html\" \"scripts/*.mjs\" \"tests/*.js\" \"config/*.json\" \"*.json\" \"*.md\" \"docs/*.md\""
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "prettier": "3.6.2"
+  }
+}

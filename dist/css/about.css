@@ -1,0 +1,223 @@
+/* About page: introduction, dataset definitions and the index.html feature guide. */
+.about-header {
+  background: var(--navy);
+  color: white;
+}
+
+.about-header nav {
+  max-width: 1080px;
+  margin: auto;
+  padding: 23px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+}
+
+.about-header a {
+  color: #eef3f4;
+}
+
+.about-brand {
+  font-size: 22px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.about-shell {
+  max-width: 1080px;
+  margin: auto;
+  padding: 35px 28px;
+}
+
+.about-hero h1 {
+  color: var(--navy);
+  font-size: clamp(36px, 5vw, 58px);
+  margin-bottom: 20px;
+}
+
+.about-hero > p {
+  max-width: 850px;
+}
+
+.about-lead {
+  font-size: 20px;
+  line-height: 1.6;
+}
+
+.about-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 28px 0;
+}
+
+.about-facts div {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 18px;
+}
+
+.about-facts strong,
+.about-facts span {
+  display: block;
+}
+
+.about-facts strong {
+  color: var(--navy);
+  font-size: 22px;
+}
+
+.about-facts span {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 6px;
+}
+
+.about-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+
+.about-section {
+  padding: 34px 0;
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: 20px;
+}
+
+.about-section h2 {
+  margin-bottom: 15px;
+}
+
+.about-section h3 {
+  color: var(--navy);
+  font-size: 18px;
+  line-height: 1.4;
+  margin-top: 0;
+}
+
+.about-section p {
+  line-height: 1.8;
+}
+
+.about-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  margin: 22px 0;
+}
+
+.about-columns article {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 22px;
+  background: white;
+}
+
+.about-columns p {
+  margin-bottom: 0;
+}
+
+.about-shell table {
+  font-size: 12px;
+}
+
+.about-shell th,
+.about-shell td {
+  white-space: normal;
+  vertical-align: top;
+  line-height: 1.7;
+}
+
+.about-shell td:first-child,
+.about-shell th:first-child {
+  min-width: 150px;
+}
+
+.feature-guide {
+  background: white;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--teal);
+  border-radius: 7px;
+  padding: 23px;
+  margin-top: 22px;
+  scroll-margin-top: 20px;
+}
+
+.feature-guide ul {
+  padding-left: 22px;
+}
+
+.feature-guide li {
+  margin: 8px 0;
+  line-height: 1.7;
+}
+
+.about-state-key {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.about-state-key span {
+  border: 1px solid #b8cbc5;
+  background: #eef5f1;
+  border-radius: 4px;
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+.about-source-links {
+  font-size: 12px;
+}
+
+.study-notes {
+  background: white;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+
+.study-notes section {
+  margin-top: 24px;
+}
+
+.study-notes h3 {
+  font-size: 16px;
+}
+
+.about-footer {
+  padding: 25px 0;
+}
+
+#about-project {
+  border-top: 1px solid var(--line);
+  margin-top: 30px;
+}
+
+@media (max-width: 700px) {
+  .about-facts {
+    grid-template-columns: 1fr 1fr;
+  }
+  .about-columns {
+    grid-template-columns: 1fr;
+  }
+  .about-shell {
+    padding: 25px 18px;
+  }
+  .feature-guide {
+    padding: 18px;
+  }
+  .about-header nav {
+    padding: 18px;
+  }
+  .about-header nav > a:last-child {
+    font-size: 11px;
+  }
+}

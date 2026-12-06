@@ -1,0 +1,492 @@
+{
+  "browser": "Chromium headless shell",
+  "version": "151.0.7922.34",
+  "checks": [
+    {
+      "check": "real data and split load",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "one fixed Ridge model in interface",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "comparison section removed",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "point counts equal denominators",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "no load exceptions",
+      "passed": true,
+      "detail": "[]"
+    },
+    {
+      "check": "annual means/counts: all records",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "new version visible",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "model panels deleted, not hidden",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "old chart render functions removed",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "no house-photo feature added",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "selection opens property profile",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "single estimate optional and no model table",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "all 82 source attributes available",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "profile age and neighbourhood source values",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "recorded sale date is real",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "incomplete purchase history disclosed",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "profile shows recorded sale label",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "price neighbours: default 10 percent",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "source amenity matrix: initial selected house",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "amenity table matches matrix: initial selected house",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "scenario form has all 18 inputs",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "scenario reproduces saved Ridge estimate",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "edited scenario uses single Ridge formula",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "comparison changes preserve edited scenario inputs",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "scenario reset restores source inputs",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "price neighbours: window 0",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "source amenity matrix: window 0",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "amenity table matches matrix: window 0",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "price neighbours: window 0.05",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "source amenity matrix: window 0.05",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "amenity table matches matrix: window 0.05",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "price neighbours: window 0.2",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "source amenity matrix: window 0.2",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "amenity table matches matrix: window 0.2",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "peer button opens its profile",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "price neighbours: after opening a peer",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "source amenity matrix: opened peer",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "amenity table matches matrix: opened peer",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "outside-filter profile remains explicit",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "price neighbours: all-source candidates independent of filters",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "price neighbours: filtered candidate scope",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "source amenity matrix: filtered candidates",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "amenity table matches matrix: filtered candidates",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "price neighbours: unique exact price",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "source amenity matrix: no peers",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "amenity table matches matrix: no peers",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "no peers gives clear empty state",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "native filter keyboard operation",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "single neighbourhood count",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "annual means/counts: neighbourhood",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "multiple neighbourhood count",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "annual means/counts: multi-select",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "bedroom filter",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "annual means/counts: bedrooms",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "price filter",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "annual means/counts: observed price",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "quality filter",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "annual means/counts: quality",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "log axis preserves observed prices",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "scatter arrow and Space selection",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "actual mouse brush updates cohort",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "annual means/counts: area brush",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "clear brush restores all records",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "invalid range clears points and warns",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "annual means/counts: invalid range",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "empty neighbourhood selection clears metrics",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "annual means/counts: empty selection",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "blank quality warns",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "annual means/counts: missing intermediate years",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "annual line breaks across gaps",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "neighbourhood bar keyboard filters",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "annual table equals plotted means",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "annual keyboard tooltip",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "scatter alternative table denominator",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "reduced motion supported",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "768px page width contains profile/table overflow",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "390px page width contains profile/table overflow",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "About links replace Methodology navigation",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "About route and title",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "About explains all eleven feature groups",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "About introduction, role and source coverage",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "About contents anchors resolve",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "Detailed analysis notes retained",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "About responsive width 768px",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "About responsive width 390px",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "About returns to working explorer",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "offline data and one model load",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "offline full profile and peers",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "offline amenities and removed model panels",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "offline peer controls",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "offline filters",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "offline annual chart replaces comparison",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "offline About opens from navigation",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "offline About feature guide embedded",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "offline About returns to explorer",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "no remote requests in offline preview",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "no browser exceptions in exercised paths",
+      "passed": true,
+      "detail": "[]"
+    }
+  ],
+  "errors": []
+}

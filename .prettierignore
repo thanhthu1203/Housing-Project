@@ -1,0 +1,12 @@
+node_modules/
+output/
+data/
+dist/data/
+dist/vendor/
+dist/about.html
+OPEN_HouseLens_*.html
+docs/environment.json
+docs/artifact_validation.json
+docs/browser_checks.json
+docs/crosscheck.json
+report/

@@ -1,0 +1,16 @@
+{
+  "status": "pass",
+  "tolerance_log": 0.000001,
+  "checks": [
+    {
+      "model": "ridge",
+      "n": 2930,
+      "max_absolute_log_error": 1.7763568394002505e-15,
+      "example": {
+        "id": "1",
+        "python": 12.064538137224769,
+        "javascript": 12.064538137224769
+      }
+    }
+  ]
+}

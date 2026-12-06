@@ -1,0 +1,47 @@
+[
+  [
+    "purpose",
+    "Purpose and scope",
+    "HouseLens 3 explores 2,930 historical Ames, Iowa residential sales from 2006\u20132010 in US dollars. The interface focuses on observed prices, annual means, property facts and amenity comparisons between houses in a stated price window. One optional Ridge estimate can be computed for edited feature inputs. It is a historical feature scenario, not a forecast of future or current market prices. OverallQual measures material and finish quality, not percentage construction completion."
+  ],
+  [
+    "source",
+    "Source and licence",
+    "The full ames_raw table in CRAN AmesHousing 0.0.4 has 2,930 sales and 82 original columns. The accepted package declares GPL-2 and distributes raw and processed data. The archive, R object, exported CSV, DESCRIPTION, dictionary, licence text and SHA-256 manifest are retained. The source is not the 1,460-row Kaggle training subset. Exact retrieval details and URLs are in DATA_SOURCES.md."
+  ],
+  [
+    "preparation",
+    "Preparation and split",
+    "Apply fixed rules for exact duplicates, invalid sale price, invalid living area and sale years outside 2006\u20132010; retain valid extremes. Freeze an 80/20 split with seed 42: 2,344 training and 586 test houses. Fit imputation, scaling and category encoding on training data only and refit them inside each training CV fold. Missing garage or basement area is zero only if absence is confirmed; otherwise use a training median. LotFrontage uses training neighbourhood medians with a global fallback and is not a predictor."
+  ],
+  [
+    "features",
+    "Features and original facts",
+    "The Ridge model uses the same 18 predeclared predictors: 14 numeric variables and four categorical variables. Numeric inputs are standardized using training means and population standard deviations. Categorical inputs are one-hot encoded with the first training level omitted. KitchenQual maps Po, Fa, TA, Gd and Ex to 1\u20135. All 82 original fields are available in property profiles; extra source fields used for amenity display are not added to the predictors. IDs, sale price, sale year and LotFrontage are excluded from the model inputs."
+  ],
+  [
+    "models",
+    "One Ridge model",
+    "Fit one Ridge regression to natural-log SalePrice. Choose alpha from 0.01, 0.1, 1, 10 and 100 using shuffled ten-fold CV on the training set, minimizing mean validation log RMSE with seed 42. Save the choice before evaluating the frozen test set. This delivery does not fit alternate model families or display model-comparison, prediction-versus-actual or residual charts. Browser scenarios reconstruct the same standardized, reference-coded Ridge prediction from exported parameters; filters and scenario edits never retrain it."
+  ],
+  [
+    "intervals",
+    "Conditional uncertainty",
+    "Refit Ridge on 1,000 training-row bootstrap resamples with seed 42, holding the training preprocessing, category references and selected alpha fixed. Percentile 2.5 and 97.5 endpoints form conditional 95% coefficient intervals; they exclude preprocessing and model-selection uncertainty. A labelled dollar contrast is P0*(exp(beta*increment)-1) at the exponentiated training median log price. These are conditional associations, not causal renovation returns or individual prediction intervals."
+  ],
+  [
+    "evaluation",
+    "Evaluation",
+    "Report held-out log RMSE, log R-squared, dollar MAE, dollar RMSE, median absolute percentage error and mean actual-minus-predicted error for the single Ridge fit. Evaluation is kept in the analytical report rather than in diagnostic dashboard panels. Exponentiation gives a geometric-scale, median-type estimate under a zero-median log-error assumption; no smearing correction for arithmetic-mean dollars is applied. Numeric VIF and subgroup errors provide limited diagnostics; the single random holdout does not establish transfer to new markets."
+  ],
+  [
+    "interaction",
+    "Price and amenity comparisons",
+    "Yearly observed means group matching SalePrice values by YearSold from 2006 to 2010, with counts and gaps for missing years. Source profiles contain one recorded sale per PID, not a complete purchase history. Price neighbours exclude the selected house, use an exact or stated percentage price window, sort by absolute price difference, living-area difference and numeric ID, and show at most six alternatives. Seven amenity rows use original fields for central air, garage, basement, fireplaces, deck, porch and pool. Recorded presence, recorded absence and insufficient information are separate states. These retrospective comparisons are not causal matches or an appreciation index."
+  ],
+  [
+    "limits",
+    "Limits",
+    "Ames is one city in a historical period, with no verified current prices, exact street addresses, ownership history, complete purchase history or property photographs. Nearby school, transport, environmental and air-quality measurements, financing, negotiation and seller motivation are absent. Neighbourhood may proxy for unobserved socio-economic factors. Similar prices do not imply equivalent properties; optional estimates are not transaction appraisals. Human team review, usability evaluation, assistive-technology testing and external validation remain pending."
+  ]
+]

@@ -1,0 +1,7 @@
+[tool.black]
+line-length = 90
+target-version = ['py311']
+preview = true
+enable-unstable-feature = ['string_processing']
+include = '\.py$'
+extend-exclude = '/(node_modules|\.venv|output)/'

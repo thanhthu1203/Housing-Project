@@ -1,0 +1,149 @@
+{
+  "status": "pass",
+  "report_pages": 27,
+  "defense_pages": 4,
+  "abstract_words": 172,
+  "browser_checks": 97,
+  "checks": [
+    {
+      "check": "Full source dimensions",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "Retained source hashes",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "Disjoint complete split",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "Client payload matches analysis",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "Only Ridge fitted and exported",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "Test not used in selection",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "Held-out denominator",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "Source profiles and one sale each",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "JS fixtures pass",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "Python fixtures pass",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "Ridge reconstruction matches",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "Real browser and offline checks",
+      "passed": true,
+      "detail": 97
+    },
+    {
+      "check": "Deleted panel markup",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "Deleted rendering functions",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "Deleted alternative-model fitting",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "Required actual-data views",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "Distinct v3 entry",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "About replaces the old route and explains eleven feature groups",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "Focused UI source modules are present",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "Consistent source formatting checked",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "Report max 30 pages",
+      "passed": true,
+      "detail": 27
+    },
+    {
+      "check": "Abstract max 200 words",
+      "passed": true,
+      "detail": 172
+    },
+    {
+      "check": "Report single-model source",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "No pending results or overfull boxes",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "Shared methodology matches report",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "Graphics resolve",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "Exactly 20 defence QAs",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "check": "Pending human review disclosed",
+      "passed": true,
+      "detail": null
+    }
+  ]
+}

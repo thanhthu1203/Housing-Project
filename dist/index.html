@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Explore historical Ames house prices by rooms, neighbourhood and material/finish quality, with linked historical-price charts and same-price amenity comparisons."
+    />
+    <title>HouseLens 3 · Home explorer</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="css/style.css" />
+    <script defer src="vendor/d3.v7.min.js"></script>
+    <script type="module" src="js/app.js"></script>
+  </head>
+  <body data-app-version="3.0">
+    <a href="#main" class="skip">Skip to analysis</a>
+    <header class="masthead">
+      <nav>
+        <a href="index.html" class="brand"><span aria-hidden="true">⌂</span> HouseLens</a>
+        <div>
+          <span class="nav-note">HOUSELENS 3 / HOME EXPLORER</span
+          ><a href="about.html">About this project ↗</a>
+        </div>
+      </nav>
+      <div class="hero">
+        <div>
+          <p class="eyebrow">ROOMS. NEIGHBOURHOOD. FINISH.</p>
+          <h1>Understand what<br />shapes the price<span>.</span></h1>
+          <p class="intro">
+            Explore historical prices, inspect property details,<br />and compare what
+            homes offer at a similar price.
+          </p>
+        </div>
+        <div class="dataset-note">
+          <span class="tag">HISTORICAL DATA · USD</span
+          ><strong>Ames, Iowa · 2006–2010</strong>
+          <p id="dataset-count">Loading full dataset…</p>
+          <p>Finish = material and finish quality,<br />not percentage completion.</p>
+        </div>
+      </div>
+    </header>
+    <div class="workspace">
+      <!-- Shared filters: every observed-data view uses these controls. -->
+      <aside class="sidebar" aria-label="Explorer controls">
+        <p class="eyebrow">BUILD YOUR COMPARISON</p>
+        <h2>Find homes</h2>
+        <label for="neighborhoods">Neighbourhoods</label
+        ><select
+          id="neighborhoods"
+          multiple
+          size="5"
+          aria-describedby="neighborhood-help"
+        >
+          <option value="all" selected>All neighbourhoods</option>
+        </select>
+        <p id="neighborhood-help" class="help">
+          Choose All, or select codes. Use Cmd/Ctrl for multiple choices. An empty
+          selection shows no records.
+        </p>
+        <label for="bedrooms">Bedrooms above ground</label
+        ><select id="bedrooms">
+          <option value="">Any bedroom count</option>
+        </select>
+        <fieldset>
+          <legend>Observed price range · USD</legend>
+          <div class="control-pair">
+            <div>
+              <label for="price-min">Minimum</label
+              ><input id="price-min" type="number" min="0" step="1000" />
+            </div>
+            <div>
+              <label for="price-max">Maximum</label
+              ><input id="price-max" type="number" min="0" step="1000" />
+            </div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Material &amp; finish quality · 1–10</legend>
+          <div class="control-pair">
+            <div>
+              <label for="quality-min">Minimum</label
+              ><input id="quality-min" type="number" min="1" max="10" value="1" />
+            </div>
+            <div>
+              <label for="quality-max">Maximum</label
+              ><input id="quality-max" type="number" min="1" max="10" value="10" />
+            </div>
+          </div>
+        </fieldset>
+        <div class="brush-status">
+          <span id="brush-readout">Living area: all</span
+          ><button type="button" id="clear-brush">Clear area selection</button>
+        </div>
+        <label class="check"
+          ><input id="log-price" type="checkbox" /> Show log price on scatter</label
+        >
+        <button type="button" id="reset" class="reset">
+          Reset all filters <span aria-hidden="true">↺</span>
+        </button>
+        <p class="help side-foot">
+          Filters update observed prices, area and the matching historical sales.
+        </p>
+      </aside>
+      <main id="main">
+        <div class="section-top">
+          <p class="eyebrow">HISTORICAL HOME COMPARISONS</p>
+          <span id="model-caption">HouseLens 3 · Observed transactions</span>
+        </div>
+        <p id="status" role="status" aria-live="polite">
+          Loading historical transactions…
+        </p>
+        <!-- Summary cards describe observed transactions, not model estimates. -->
+        <section class="metrics" aria-label="Current sample summary">
+          <article>
+            <span>Matching historical sales</span><strong id="metric-n">—</strong
+            ><small id="metric-n-detail">full record count</small>
+          </article>
+          <article>
+            <span>Median observed sale price</span><strong id="metric-median">—</strong
+            ><small>USD · current cohort</small>
+          </article>
+          <article>
+            <span>Mean observed sale price</span><strong id="metric-mean">—</strong
+            ><small>USD · current selection</small>
+          </article>
+          <article class="accent">
+            <span>Median living area</span><strong id="metric-area">—</strong
+            ><small>sq ft · current selection</small>
+          </article>
+        </section>
+        <section class="card" aria-labelledby="scatter-title">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">01 / THE HISTORICAL MARKET</p>
+              <h2 id="scatter-title">More space. Different prices.</h2>
+            </div>
+            <span class="pill">DRAG TO SELECT LIVING AREA</span>
+          </div>
+          <p class="description">
+            Above-ground living area against sale price. Colour represents material/finish
+            quality. Click a house to inspect it.
+          </p>
+          <div class="quality-key">
+            <span>Quality 1</span><span class="quality-ramp"></span><span>10</span
+            ><span>Each point is one recorded sale</span>
+          </div>
+          <p id="scatter-empty" class="empty" hidden>No records match this selection</p>
+          <div class="chart-scroll">
+            <svg id="scatter" role="group" aria-labelledby="scatter-title"></svg>
+          </div>
+          <p class="footnote">
+            Keyboard: Tab to a point, use left/right arrows to move, Enter or Space to
+            select. Drag the area strip below the x axis to brush a range.
+          </p>
+          <div id="distribution-panel" hidden>
+            <p id="distribution-title" class="distribution-title"></p>
+            <div class="chart-scroll">
+              <svg
+                id="feature-distribution"
+                role="img"
+                aria-labelledby="distribution-title"
+              ></svg>
+            </div>
+            <details>
+              <summary>Selected feature distribution table</summary>
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Bin / category</th>
+                      <th>Houses</th>
+                    </tr>
+                  </thead>
+                  <tbody id="distribution-body"></tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+          <details>
+            <summary>Scatter data table</summary>
+            <div class="table-scroll table-tall">
+              <table>
+                <caption id="scatter-caption"></caption>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Neighbourhood</th>
+                    <th>Area (sq ft)</th>
+                    <th>Bedrooms</th>
+                    <th>Quality</th>
+                    <th>Actual (USD)</th>
+                    <th>Year sold</th>
+                  </tr>
+                </thead>
+                <tbody id="scatter-body"></tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+        <!-- Selected-house details, optional estimator and price-neighbour comparison. -->
+        <section
+          id="house-panel"
+          class="card selected-house"
+          aria-labelledby="house-title"
+        >
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">PROPERTY PROFILE &amp; COMPARISON</p>
+              <h2 id="house-title">Select a historical sale.</h2>
+            </div>
+            <span id="house-split" class="pill">NO HOUSE SELECTED</span>
+          </div>
+          <p id="house-features" class="description">
+            Select a house in the scatter plot to open its source facts, recorded sale and
+            similarly priced alternatives.
+          </p>
+          <div id="house-content" hidden>
+            <p id="house-filter-note" class="footnote"></p>
+            <dl id="house-facts" class="house-facts"></dl>
+            <div class="profile-columns">
+              <div>
+                <h3>Recorded sale</h3>
+                <div id="sale-history" class="sale-history"></div>
+                <p class="help">
+                  Only one sale per property is recorded in this dataset. Earlier or later
+                  purchases, ownership history and exact street addresses are not
+                  provided.
+                </p>
+              </div>
+              <details id="optional-estimate">
+                <summary>Optional estimated price</summary>
+                <p class="help">One Ridge estimate for this historical record.</p>
+                <strong id="estimate-value" class="estimate-value"></strong>
+                <p id="house-prediction-note" class="help"></p>
+                <form id="estimate-form">
+                  <p class="help">
+                    Edit the features below to estimate another property scenario using
+                    the same Ridge model and historical Ames patterns. This does not
+                    forecast future market prices.
+                  </p>
+                  <div id="estimate-inputs" class="estimate-inputs"></div>
+                  <button type="submit" class="estimate-button">
+                    Estimate this scenario</button
+                  ><button
+                    type="button"
+                    id="reset-estimate"
+                    class="estimate-button secondary"
+                  >
+                    Use selected house values
+                  </button>
+                  <p id="estimate-status" class="help" role="status"></p>
+                </form>
+              </details>
+            </div>
+            <details>
+              <summary>All recorded property attributes</summary>
+              <div class="table-scroll table-tall">
+                <table>
+                  <caption id="house-attributes-caption"></caption>
+                  <thead>
+                    <tr>
+                      <th>Source field</th>
+                      <th>Recorded value</th>
+                    </tr>
+                  </thead>
+                  <tbody id="house-attributes-body"></tbody>
+                </table>
+              </div>
+            </details>
+            <div class="comparable-heading">
+              <h3>What else sold for a similar price?</h3>
+              <p class="help">
+                Compare observed historical sale prices. This is a transparent
+                price-neighbour search, not a property valuation or a causal match.
+              </p>
+            </div>
+            <div class="comparable-controls">
+              <label for="price-window"
+                >Price difference<select id="price-window">
+                  <option value="0">Exactly the same price</option>
+                  <option value="0.05">Within ±5%</option>
+                  <option value="0.1" selected>Within ±10%</option>
+                  <option value="0.2">Within ±20%</option>
+                </select></label
+              ><label for="comparison-scope"
+                >Candidate houses<select id="comparison-scope">
+                  <option value="all">All source sales, 2006–2010</option>
+                  <option value="filtered">Current dashboard filters</option>
+                </select></label
+              >
+            </div>
+            <p id="comparable-description" class="footnote"></p>
+            <p id="comparable-empty" class="empty" hidden>
+              No other houses match this price window. Increase the window or broaden the
+              candidate scope.
+            </p>
+            <h3>Compare amenities at this price</h3>
+            <p class="help">
+              Yes = recorded presence · No = a recorded zero / absence · Unknown =
+              insufficient source information. Amenities refer to the house, not nearby
+              schools or services.
+            </p>
+            <div class="chart-scroll">
+              <svg
+                id="amenities"
+                role="group"
+                aria-label="Amenity comparison for the selected house and similarly priced alternatives"
+              ></svg>
+            </div>
+            <details>
+              <summary>Amenity comparison table</summary>
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr id="amenity-table-head"></tr>
+                  </thead>
+                  <tbody id="amenity-table-body"></tbody>
+                </table>
+              </div>
+            </details>
+            <div class="table-scroll">
+              <table>
+                <caption>
+                  Selected house and up to six alternatives, ordered by absolute
+                  sale-price difference, then living-area difference. Click Open to
+                  inspect a different house.
+                </caption>
+                <thead>
+                  <tr>
+                    <th>House</th>
+                    <th>Actual price USD</th>
+                    <th>Difference</th>
+                    <th>Bedrooms</th>
+                    <th>Rooms</th>
+                    <th>Full baths</th>
+                    <th>Neighbourhood</th>
+                    <th>Area sq ft</th>
+                    <th>Quality</th>
+                    <th>Age at sale</th>
+                    <th>Sold</th>
+                  </tr>
+                </thead>
+                <tbody id="comparable-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+        <!-- Neighbourhood and yearly summaries reuse the current filtered cohort. -->
+        <section class="card" aria-labelledby="neighborhood-title">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">02 / LOCATION IN CONTEXT</p>
+              <h2 id="neighborhood-title">Compare observed neighbourhood medians.</h2>
+            </div>
+          </div>
+          <p class="description">
+            Unadjusted medians of the matching historical sales. Sample sizes vary. These
+            differences are not valuations of communities.
+          </p>
+          <p id="neighborhood-empty" class="empty" hidden>
+            No records match this selection
+          </p>
+          <div class="chart-scroll neighborhood-scroll">
+            <svg
+              id="neighborhood"
+              role="group"
+              aria-labelledby="neighborhood-title"
+            ></svg>
+          </div>
+          <details>
+            <summary>Neighbourhood data table</summary>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Neighbourhood</th>
+                    <th>Median (USD)</th>
+                    <th>Mean (USD)</th>
+                    <th>Houses</th>
+                  </tr>
+                </thead>
+                <tbody id="neighborhood-body"></tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+        <section class="card" aria-labelledby="yearly-title">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">03 / PRICES THROUGH TIME</p>
+              <h2 id="yearly-title">Average sale price by year.</h2>
+            </div>
+            <span class="pill">2006–2010 · HISTORICAL USD</span>
+          </div>
+          <p class="description">
+            Compare the arithmetic mean of actual sale prices in each year. Neighbourhood,
+            bedrooms, price, quality and living-area filters update this view.
+          </p>
+          <p class="footnote" id="yearly-n"></p>
+          <p id="yearly-empty" class="empty" hidden>No records match this selection</p>
+          <div class="chart-scroll">
+            <svg
+              id="yearly-price"
+              role="group"
+              aria-labelledby="yearly-title"
+              aria-describedby="yearly-n yearly-note"
+            ></svg>
+          </div>
+          <p class="footnote" id="yearly-note">
+            Yearly averages reflect the mix of houses sold in each year. They are not a
+            same-house appreciation index or inflation-adjusted prices. Years with no
+            matching sales have no point or connecting segment.
+          </p>
+          <details>
+            <summary>Yearly average price table</summary>
+            <div class="table-scroll">
+              <table>
+                <caption id="yearly-caption"></caption>
+                <thead>
+                  <tr>
+                    <th>Year sold</th>
+                    <th>Mean sale price (USD)</th>
+                    <th>Houses</th>
+                  </tr>
+                </thead>
+                <tbody id="yearly-body"></tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+        <footer>
+          <p id="coverage-footer"></p>
+          <p>
+            Full Ames Housing · De Cock (2011), source package AmesHousing · USD,
+            2006–2010 · <a href="about.html">About this project</a>
+          </p>
+          <p>
+            Associations, not causal effects. Educational historical analysis; not an
+            individual transaction appraisal.
+          </p>
+        </footer>
+      </main>
+    </div>
+    <div id="tooltip-root"></div>
+  </body>
+</html>

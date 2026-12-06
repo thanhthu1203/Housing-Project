@@ -1,0 +1,2 @@
+# Optional source formatting; not needed to view or run the analysis.
+black==25.1.0

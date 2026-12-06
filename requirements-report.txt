@@ -1,0 +1,4 @@
+cairosvg==2.7.1
+pymupdf==1.26.6
+reportlab==4.4.9
+playwright==1.62.0

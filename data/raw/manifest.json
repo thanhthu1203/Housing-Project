@@ -1,0 +1,19 @@
+{
+  "source_url": "https://cran.r-project.org/src/contrib/AmesHousing_0.0.4.tar.gz",
+  "source_page": "https://cran.r-project.org/package=AmesHousing",
+  "retrieved_at_utc": "2026-12-04T18:23:49.577779+00:00",
+  "package_version": "0.0.4",
+  "dataset_object": "ames_raw",
+  "license": "GPL-2, as declared by the accepted source package, which includes raw data",
+  "license_url": "https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt",
+  "rows": 2930,
+  "columns": 82,
+  "files": {
+    "SOURCE_DESCRIPTION.txt": "0acceb6c49ed1bcc7a68dc797301b2ae19e958f223efd4d0bbd3dca9a68c4460",
+    "AmesHousing.csv": "764508fb0ad661a89c05e7ca0d7cb54d726b955ef12b88266f0770b18d19bd9c",
+    "SOURCE_DICTIONARY.Rd": "ecacb4b45607aadc8f8b820afddafc950e176afcbc50e4a389488880cf4e54ea",
+    "SOURCE_GPL-2.txt": "edaef632cbb643e4e7a221717a6c441a4c1a7c918e6e4d56debc3d8739b233f6",
+    "AmesHousing_0.0.4.tar.gz": "13e2d24a129904f9edc92692f24330fea256a765eab7baf893b9695ca7031920",
+    "ames_raw.rda": "ca0a3c2e6d35f9bef9ebcb1c5926154853f9ff68843d83eb53ab57255367247c"
+  }
+}

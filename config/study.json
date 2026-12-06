@@ -1,0 +1,36 @@
+{
+  "title": "HouseLens: Rooms, Location and Finish Quality",
+  "seed": 42,
+  "test_fraction": 0.2,
+  "years": [2006, 2010],
+  "numeric": [
+    "GrLivArea",
+    "TotalBsmtSF",
+    "1stFlrSF",
+    "GarageArea",
+    "LotArea",
+    "BedroomAbvGr",
+    "FullBath",
+    "TotRmsAbvGrd",
+    "OverallQual",
+    "OverallCond",
+    "YearBuilt",
+    "YearRemodAdd",
+    "Fireplaces",
+    "KitchenQual"
+  ],
+  "categorical": ["Neighborhood", "HouseStyle", "BldgType", "CentralAir"],
+  "ridge_alphas": [0.01, 0.1, 1, 10, 100],
+  "ridge_cv_folds": 10,
+  "bootstrap_resamples": 1000,
+  "selection_metric": "Mean validation log RMSE across the fixed Ridge alpha grid",
+  "coefficient_anchor": "Training-set median sale price; finite descriptive contrast, not an individual appraisal",
+  "deviations": [
+    "User requested one predictive model only: Ridge; all former alternative-model fitting and comparison code removed.",
+    "User requested deletion of model-comparison, prediction-vs-actual and residual chart UI/renderers.",
+    "Observed annual means (2006\u20132010), source profiles, price neighbours and amenity comparisons are the main interface.",
+    "Exactly one source transaction per PID; no invented full history or photos.",
+    "Fixed 18 predictors, seed, 80/20 split and Ridge grid remain unchanged. Extra source fields are display-only amenities.",
+    "Human team review remains pending."
+  ]
+}

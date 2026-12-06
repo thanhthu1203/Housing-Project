@@ -1,0 +1,155 @@
+{
+  "fit_on_train_only": true,
+  "training_medians": {
+    "GrLivArea": 1436.5,
+    "TotalBsmtSF": 988.0,
+    "1stFlrSF": 1082.0,
+    "GarageArea": 476.0,
+    "LotArea": 9356.5,
+    "BedroomAbvGr": 3.0,
+    "FullBath": 2.0,
+    "TotRmsAbvGrd": 6.0,
+    "OverallQual": 6.0,
+    "OverallCond": 5.0,
+    "YearBuilt": 1972.0,
+    "YearRemodAdd": 1992.0,
+    "Fireplaces": 1.0,
+    "KitchenQual": 3.0,
+    "LotFrontage": 68.0
+  },
+  "variables": [
+    {
+      "variable": "GrLivArea",
+      "missing_all": 0,
+      "imputed_train": 0,
+      "imputed_test": 0,
+      "rule": "Training median."
+    },
+    {
+      "variable": "TotalBsmtSF",
+      "missing_all": 1,
+      "imputed_train": 1,
+      "imputed_test": 0,
+      "rule": "Zero only for documented absence; otherwise training median."
+    },
+    {
+      "variable": "1stFlrSF",
+      "missing_all": 0,
+      "imputed_train": 0,
+      "imputed_test": 0,
+      "rule": "Training median."
+    },
+    {
+      "variable": "GarageArea",
+      "missing_all": 1,
+      "imputed_train": 1,
+      "imputed_test": 0,
+      "rule": "Zero only for documented absence; otherwise training median."
+    },
+    {
+      "variable": "LotArea",
+      "missing_all": 0,
+      "imputed_train": 0,
+      "imputed_test": 0,
+      "rule": "Training median."
+    },
+    {
+      "variable": "BedroomAbvGr",
+      "missing_all": 0,
+      "imputed_train": 0,
+      "imputed_test": 0,
+      "rule": "Training median."
+    },
+    {
+      "variable": "FullBath",
+      "missing_all": 0,
+      "imputed_train": 0,
+      "imputed_test": 0,
+      "rule": "Training median."
+    },
+    {
+      "variable": "TotRmsAbvGrd",
+      "missing_all": 0,
+      "imputed_train": 0,
+      "imputed_test": 0,
+      "rule": "Training median."
+    },
+    {
+      "variable": "OverallQual",
+      "missing_all": 0,
+      "imputed_train": 0,
+      "imputed_test": 0,
+      "rule": "Training median."
+    },
+    {
+      "variable": "OverallCond",
+      "missing_all": 0,
+      "imputed_train": 0,
+      "imputed_test": 0,
+      "rule": "Training median."
+    },
+    {
+      "variable": "YearBuilt",
+      "missing_all": 0,
+      "imputed_train": 0,
+      "imputed_test": 0,
+      "rule": "Training median."
+    },
+    {
+      "variable": "YearRemodAdd",
+      "missing_all": 0,
+      "imputed_train": 0,
+      "imputed_test": 0,
+      "rule": "Training median."
+    },
+    {
+      "variable": "Fireplaces",
+      "missing_all": 0,
+      "imputed_train": 0,
+      "imputed_test": 0,
+      "rule": "Training median."
+    },
+    {
+      "variable": "KitchenQual",
+      "missing_all": 0,
+      "imputed_train": 0,
+      "imputed_test": 0,
+      "rule": "Training median; KitchenQual mapped Po=1, Fa=2, TA=3, Gd=4, Ex=5."
+    },
+    {
+      "variable": "Neighborhood",
+      "missing_all": 0,
+      "imputed_train": 0,
+      "imputed_test": 0,
+      "rule": "Missing category."
+    },
+    {
+      "variable": "HouseStyle",
+      "missing_all": 0,
+      "imputed_train": 0,
+      "imputed_test": 0,
+      "rule": "Missing category."
+    },
+    {
+      "variable": "BldgType",
+      "missing_all": 0,
+      "imputed_train": 0,
+      "imputed_test": 0,
+      "rule": "Missing category."
+    },
+    {
+      "variable": "CentralAir",
+      "missing_all": 0,
+      "imputed_train": 0,
+      "imputed_test": 0,
+      "rule": "Missing category."
+    },
+    {
+      "variable": "LotFrontage",
+      "missing_all": 490,
+      "imputed_train": 393,
+      "imputed_test": 97,
+      "rule": "Training neighbourhood median; fallback training global median. Not a predictor."
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "vif": [
+    {
+      "feature": "GrLivArea",
+      "vif": 5.209708534546041
+    },
+    {
+      "feature": "TotalBsmtSF",
+      "vif": 3.408604846114721
+    },
+    {
+      "feature": "1stFlrSF",
+      "vif": 3.775782103410499
+    },
+    {
+      "feature": "GarageArea",
+      "vif": 1.7764890898600456
+    },
+    {
+      "feature": "LotArea",
+      "vif": 1.1937622435799078
+    },
+    {
+      "feature": "BedroomAbvGr",
+      "vif": 2.24702418823482
+    },
+    {
+      "feature": "FullBath",
+      "vif": 2.184359981505956
+    },
+    {
+      "feature": "TotRmsAbvGrd",
+      "vif": 3.9331281212900557
+    },
+    {
+      "feature": "OverallQual",
+      "vif": 3.0624526189581633
+    },
+    {
+      "feature": "OverallCond",
+      "vif": 1.451149631555163
+    },
+    {
+      "feature": "YearBuilt",
+      "vif": 2.844917963027809
+    },
+    {
+      "feature": "YearRemodAdd",
+      "vif": 2.2929055484149803
+    },
+    {
+      "feature": "Fireplaces",
+      "vif": 1.4273907832176314
+    },
+    {
+      "feature": "KitchenQual",
+      "vif": 2.216398579663671
+    }
+  ],
+  "vif_above_10": [],
+  "n_training": 2344,
+  "note": "Ridge only. The former model-comparison and diagnostic-chart UI was removed at the user request."
+}
