@@ -964,3 +964,170 @@ footer p {
 .chart-scroll > #amenities {
   min-width: 980px;
 }
+
+/* Insight views: feature-vs-price, Ames map, trend */
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 14px;
+}
+.segmented button {
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 7px 13px;
+  border-radius: 999px;
+}
+.segmented button[aria-pressed='true'] {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+.callout-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 0 0 14px;
+}
+.callout-pair:empty {
+  display: none;
+}
+.callout-pair div {
+  background: var(--pale);
+  border-left: 4px solid var(--teal);
+  padding: 10px 14px;
+  border-radius: 4px;
+  display: grid;
+}
+.callout-pair div:nth-child(2) {
+  border-left-color: var(--orange);
+}
+.callout-pair span,
+.callout-pair small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.callout-pair strong {
+  font-size: 26px;
+  color: var(--navy);
+  line-height: 1.2;
+}
+.lv-bar {
+  fill: #bfdcdc;
+  stroke: var(--teal);
+  stroke-width: 1;
+}
+.lv-bar.weak {
+  fill: #eef2f2;
+  stroke-dasharray: 3 3;
+}
+.lv-median {
+  stroke: var(--navy);
+  stroke-width: 2.5;
+}
+.lv-line {
+  stroke: var(--orange);
+  stroke-width: 2;
+}
+.lv-dot {
+  fill: var(--orange);
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+.lv-dot.weak {
+  fill: #fff;
+  stroke: var(--orange);
+}
+.lv:focus-visible {
+  outline: none;
+}
+.lv:focus-visible .lv-bar {
+  stroke: var(--orange);
+  stroke-width: 3;
+}
+.map-bg {
+  fill: #eef3f1;
+  stroke: var(--line);
+}
+.map-campus {
+  fill: #dfe8d6;
+  stroke: #9db08c;
+  stroke-dasharray: 4 3;
+}
+.map-point {
+  fill: var(--navy);
+}
+.map-landmark {
+  font-size: 11px;
+  fill: #4c5f4a;
+  font-style: italic;
+  pointer-events: none;
+}
+.map-bubble {
+  cursor: pointer;
+}
+.map-bubble circle {
+  stroke: #fff;
+  stroke-width: 1.5;
+  fill-opacity: 0.9;
+}
+.map-bubble:hover circle,
+.map-bubble:focus-visible circle {
+  stroke: var(--orange);
+  stroke-width: 3;
+}
+.map-bubble:focus-visible {
+  outline: none;
+}
+.map-code {
+  font-size: 10px;
+  font-weight: 650;
+  fill: #fff;
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: rgba(22, 47, 71, 0.55);
+  stroke-width: 2px;
+}
+.map-code.outside {
+  fill: var(--navy);
+  stroke: #eef3f1;
+}
+.map-house {
+  cursor: pointer;
+  fill-opacity: 0.85;
+}
+.map-note {
+  font-size: 11px;
+  fill: var(--muted);
+}
+.trend-future {
+  fill: #f3efe3;
+  opacity: 0.7;
+}
+.band95 {
+  fill: #176f71;
+  opacity: 0.12;
+}
+.band80 {
+  fill: #176f71;
+  opacity: 0.22;
+}
+.trend-fit {
+  stroke: var(--teal);
+  stroke-width: 2.5;
+}
+.trend-dot {
+  fill: var(--teal);
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+.trend-dot.future {
+  fill: #fff;
+  stroke: var(--teal);
+  stroke-width: 2;
+}
+.map-code.dark {
+  fill: var(--navy);
+  stroke: rgba(255, 255, 255, 0.7);
+}

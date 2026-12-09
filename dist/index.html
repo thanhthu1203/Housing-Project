@@ -429,6 +429,156 @@
             </div>
           </details>
         </section>
+        <!-- Insight views: feature-vs-price, Ames map and trend extrapolation. -->
+        <section class="card" aria-labelledby="level-title">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">04 / QUALITY, ROOMS AND PRICE</p>
+              <h2 id="level-title">What does one more room or quality step cost?</h2>
+            </div>
+            <span class="pill">CURRENT FILTERS APPLY</span>
+          </div>
+          <p class="description">
+            Pick a feature. Each bar spans the middle 50% of sale prices at that level;
+            the line follows the mean. Percentages above the bars show the change in mean
+            price from the previous level.
+          </p>
+          <div class="segmented" role="group" aria-label="Feature to compare with price">
+            <button type="button" data-feature="OverallQual" aria-pressed="true">
+              Quality (1–10)
+            </button>
+            <button type="button" data-feature="BedroomAbvGr" aria-pressed="false">
+              Bedrooms
+            </button>
+            <button type="button" data-feature="TotRmsAbvGrd" aria-pressed="false">
+              Total rooms
+            </button>
+            <button type="button" data-feature="FullBath" aria-pressed="false">
+              Full baths
+            </button>
+            <button type="button" data-feature="Fireplaces" aria-pressed="false">
+              Fireplaces
+            </button>
+          </div>
+          <p id="level-empty" class="empty" hidden>No records match this selection</p>
+          <div class="callout-pair" id="level-callout"></div>
+          <div class="chart-scroll">
+            <svg id="level-chart" role="group" aria-labelledby="level-title"></svg>
+          </div>
+          <p class="footnote">
+            Hollow dots mark levels with fewer than 5 houses. The raw gap mixes in size
+            and quality: bigger houses have more rooms. The Ridge figure holds the other
+            17 inputs fixed, which is why it is much smaller. Associations, not causal
+            effects.
+          </p>
+          <details>
+            <summary>Price by level table</summary>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Level</th>
+                    <th>Houses</th>
+                    <th>Mean (USD)</th>
+                    <th>Median (USD)</th>
+                    <th>Change vs previous</th>
+                  </tr>
+                </thead>
+                <tbody id="level-body"></tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+        <section class="card" aria-labelledby="map-title">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">05 / AMES, IOWA IN SPACE</p>
+              <h2 id="map-title">Where the homes are, and what they sold for.</h2>
+            </div>
+            <span class="pill">SCHEMATIC MAP</span>
+          </div>
+          <p class="description">
+            Each bubble is a neighbourhood: size = number of sales, colour = median price.
+            Click one to filter the whole dashboard. Switch to see every house as a dot.
+          </p>
+          <div class="segmented" role="group" aria-label="Map display">
+            <button type="button" data-map="bubbles" aria-pressed="true">
+              Neighbourhood bubbles
+            </button>
+            <button type="button" data-map="houses" aria-pressed="false">
+              Every house
+            </button>
+          </div>
+          <p id="map-empty" class="empty" hidden>No records match this selection</p>
+          <div class="chart-scroll">
+            <svg id="ames-map" role="group" aria-labelledby="map-title"></svg>
+          </div>
+          <p class="footnote">
+            The source data has no street addresses or coordinates, so positions are
+            approximate neighbourhood centres placed by hand (see dist/js/geo.js), and
+            Gilbert is drawn nearer than it is. In “Every house” mode, dots are packed by
+            price around the centre: their exact position is not real.
+          </p>
+          <details>
+            <summary>Neighbourhood share table</summary>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Neighbourhood</th>
+                    <th>Houses</th>
+                    <th>Share</th>
+                    <th>Median (USD)</th>
+                    <th>Avg quality</th>
+                  </tr>
+                </thead>
+                <tbody id="map-body"></tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+        <section class="card" aria-labelledby="trend-title">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">06 / TREND EXTRAPOLATION</p>
+              <h2 id="trend-title">Where the 2006–2010 trend points.</h2>
+            </div>
+            <span class="pill">NOT A FORECAST</span>
+          </div>
+          <p class="description">
+            The teal line removes the effect of which houses happened to sell each year
+            (using the Ridge estimate), fits a straight trend to log price, and extends it
+            five years. Bands show 80% and 95% prediction ranges.
+          </p>
+          <div class="callout-pair" id="trend-callout"></div>
+          <p id="trend-empty" class="empty" hidden></p>
+          <div class="chart-scroll">
+            <svg id="trend-chart" role="group" aria-labelledby="trend-title"></svg>
+          </div>
+          <p class="footnote">
+            Only five sale years (2006–2010, a period of falling US housing markets), so
+            the bands reflect scatter around the line, not new market conditions, rates or
+            policy. They are narrower than real uncertainty. Years after 2010 cannot be
+            checked against this dataset. Use it to see direction, not to price a house.
+          </p>
+          <details>
+            <summary>Trend table</summary>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Year</th>
+                    <th>Type</th>
+                    <th>Trend level (USD)</th>
+                    <th>80% range</th>
+                    <th>95% range</th>
+                  </tr>
+                </thead>
+                <tbody id="trend-body"></tbody>
+              </table>
+            </div>
+          </details>
+        </section>
         <footer>
           <p id="coverage-footer"></p>
           <p>

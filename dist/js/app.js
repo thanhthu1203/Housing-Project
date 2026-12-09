@@ -6,7 +6,14 @@ import {
   neighborhoodSummary,
   yearlyPriceSummary,
   featureDistribution,
+  priceByLevel,
+  averageStepPct,
+  ridgeUnitEffectPct,
+  neighborhoodProfile,
+  priceTrend,
 } from './core.js';
+import { renderLevelChart, renderAmesMap, renderTrend } from './insights.js';
+import { NEIGHBORHOOD_GEO } from './geo.js';
 import {
   renderScatter,
   renderNeighborhood,
@@ -29,6 +36,14 @@ let annualPrices = [];
 let currentPeers = [];
 let currentAmenities = [];
 const state = {};
+const LEVEL_LABELS = {
+  OverallQual: 'Material & finish quality',
+  BedroomAbvGr: 'Bedrooms above ground',
+  TotRmsAbvGrd: 'Rooms above ground',
+  FullBath: 'Full bathrooms',
+  Fireplaces: 'Fireplaces',
+};
+const view = { feature: 'OverallQual', map: 'bubbles' };
 
 function defaultState() {
   return {
@@ -185,6 +200,124 @@ function renderObservedViews() {
     `${visibleRows.length} recorded sales; USD and square feet.`;
 }
 
+const pct = (v) => (v == null ? 'N/A' : `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`);
+const callout = (id, items) =>
+  element(id).replaceChildren(
+    ...items.map(([label, value, note]) => {
+      const box = document.createElement('div');
+      for (const [tag, text] of [
+        ['span', label],
+        ['strong', value],
+        ['small', note],
+      ])
+        box.append(Object.assign(document.createElement(tag), { textContent: text }));
+      return box;
+    }),
+  );
+
+/** Sections 04–06: feature-vs-price, Ames map and trend extrapolation. */
+function renderInsights() {
+  const empty = visibleRows.length === 0;
+  for (const id of ['level-empty', 'map-empty']) element(id).hidden = !empty;
+  const levels = priceByLevel(visibleRows, view.feature);
+  renderLevelChart(levels, LEVEL_LABELS[view.feature]);
+  const spec = data.linear_specs.ridge;
+  const adjusted = ridgeUnitEffectPct(spec, view.feature);
+  callout('level-callout', [
+    [
+      'Raw gap, per +1 level',
+      pct(averageStepPct(levels)),
+      'average step in mean price, current filters',
+    ],
+    [
+      'Holding other features fixed',
+      pct(adjusted),
+      adjusted == null ? 'Not a model input' : 'Ridge estimate, whole dataset',
+    ],
+  ]);
+  fillTable(
+    'level-body',
+    levels.map((l) => [
+      l.level,
+      l.n + (l.reliable ? '' : ' (small)'),
+      formatUSD(l.mean),
+      formatUSD(l.median),
+      pct(l.stepPct),
+    ]),
+  );
+
+  const profile = neighborhoodProfile(visibleRows).filter(
+    (p) => NEIGHBORHOOD_GEO[p.name],
+  );
+  renderAmesMap(profile, visibleRows, view.map, {
+    neighborhood: (name) => {
+      state.neighborhoods = [name];
+      syncControls();
+      update();
+    },
+    house: selectHouse,
+  });
+  fillTable(
+    'map-body',
+    profile.map((p) => [
+      `${NEIGHBORHOOD_GEO[p.name].label} (${p.name})`,
+      p.n,
+      `${p.share.toFixed(1)}%`,
+      formatUSD(p.median),
+      p.quality.toFixed(1),
+    ]),
+  );
+
+  const trend = priceTrend(visibleRows);
+  renderTrend(trend, annualPrices);
+  element('trend-empty').hidden = !!trend?.projection.length;
+  element('trend-empty').textContent = trend?.reason || 'No records match this selection';
+  const end = trend?.projection.at(-1);
+  callout(
+    'trend-callout',
+    trend?.projection.length
+      ? [
+          [
+            'Trend, per year',
+            pct(trend.annualPct),
+            `±${trend.slopeSePct.toFixed(1)} pts standard error · mix-adjusted`,
+          ],
+          [
+            `Extrapolated ${end.year}`,
+            formatUSD(end.level),
+            `95% range ${formatUSD(end.lo95)}–${formatUSD(end.hi95)}`,
+          ],
+        ]
+      : [],
+  );
+  fillTable(
+    'trend-body',
+    (trend?.projection || []).map((p) => [
+      p.year,
+      p.future ? 'Extrapolated' : 'Fitted',
+      formatUSD(p.level),
+      `${formatUSD(p.lo80)}–${formatUSD(p.hi80)}`,
+      `${formatUSD(p.lo95)}–${formatUSD(p.hi95)}`,
+    ]),
+  );
+}
+
+function bindInsightControls() {
+  for (const [attr, key] of [
+    ['feature', 'feature'],
+    ['map', 'map'],
+  ])
+    document.querySelectorAll(`[data-${attr}]`).forEach((button) =>
+      button.addEventListener('click', () => {
+        view[key] = button.dataset[attr];
+        document
+          .querySelectorAll(`[data-${attr}]`)
+          .forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+        renderInsights();
+      }),
+    );
+}
+
 function renderPriceDistribution() {
   element('distribution-panel').hidden = visibleRows.length === 0;
   if (!visibleRows.length) {
@@ -211,6 +344,7 @@ function update() {
   renderSummary(stats, invalid);
   renderObservedViews();
   renderPriceDistribution();
+  renderInsights();
   renderProfile();
   element('coverage-footer').textContent =
     `HouseLens 3 · ${visibleRows.length}/${data.meta.n} historical sales shown.`;
@@ -225,6 +359,7 @@ function update() {
         yearly: annualPrices,
         peers: currentPeers.map((row) => row.id),
         amenities: currentAmenities,
+        trend: priceTrend(visibleRows)?.annualPct ?? null,
       }),
     );
 }
@@ -317,6 +452,7 @@ async function init() {
     populateFilterOptions();
     bindComparisonControls();
     bindFilterControls();
+    bindInsightControls();
     reset();
   } catch (error) {
     console.error(error);

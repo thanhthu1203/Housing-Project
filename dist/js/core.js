@@ -281,3 +281,139 @@ export function amenityComparison(houses) {
     cells: houses.map((h) => ({ houseId: h.id, ...d.read(h.property?.facts || {}) })),
   }));
 }
+
+/** Observed price by integer level of a feature (quality, bedrooms, rooms...). */
+export function priceByLevel(rows, feature, minSample = 5) {
+  const groups = new Map();
+  for (const r of rows) {
+    if (!finite(r[feature])) continue;
+    if (!groups.has(r[feature])) groups.set(r[feature], []);
+    groups.get(r[feature]).push(r.SalePrice);
+  }
+  const levels = [...groups.keys()].sort((a, b) => a - b);
+  let previous = null;
+  return levels.map((level) => {
+    const prices = groups.get(level),
+      stats = summary(prices.map((SalePrice) => ({ SalePrice })));
+    const row = {
+      level,
+      n: stats.n,
+      mean: stats.mean,
+      median: stats.median,
+      q1: stats.q1,
+      q3: stats.q3,
+      reliable: stats.n >= minSample,
+      // Change in mean price versus the previous reliable level.
+      stepPct:
+        previous && stats.n >= minSample ? (stats.mean / previous - 1) * 100 : null,
+    };
+    if (stats.n >= minSample) previous = stats.mean;
+    return row;
+  });
+}
+
+/** Ridge effect of +1 unit on one numeric feature, other inputs held fixed (% of price). */
+export function ridgeUnitEffectPct(spec, feature) {
+  const i = spec.numeric.indexOf(feature);
+  return i < 0 ? null : Math.expm1(spec.coefficients[i] / spec.scales[i]) * 100;
+}
+
+/** Average of the best-fit straight line through reliable levels, as % per +1 level. */
+export function averageStepPct(levels) {
+  const xs = levels.filter((l) => l.reliable);
+  if (xs.length < 2) return null;
+  const x = xs.map((l) => l.level),
+    y = xs.map((l) => Math.log(l.mean)),
+    w = xs.map((l) => l.n);
+  const sw = w.reduce((a, b) => a + b, 0),
+    mx = x.reduce((s, v, i) => s + v * w[i], 0) / sw,
+    my = y.reduce((s, v, i) => s + v * w[i], 0) / sw,
+    sxx = x.reduce((s, v, i) => s + w[i] * (v - mx) ** 2, 0);
+  return sxx
+    ? Math.expm1(x.reduce((s, v, i) => s + w[i] * (v - mx) * (y[i] - my), 0) / sxx) * 100
+    : null;
+}
+
+/** Share of the filtered cohort per neighbourhood, with price and quality summaries. */
+export function neighborhoodProfile(rows) {
+  return neighborhoodSummary(rows).map((g) => {
+    const members = rows.filter((r) => r.Neighborhood === g.name);
+    return {
+      ...g,
+      quality: mean(members.map((r) => r.OverallQual)),
+      share: rows.length ? (g.n / rows.length) * 100 : 0,
+    };
+  });
+}
+
+// two-sided Student t critical values, 80% and 95%, df 1..10
+const T80 = [3.078, 1.886, 1.638, 1.533, 1.476, 1.44, 1.415, 1.397, 1.383, 1.372];
+const T95 = [12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228];
+
+/**
+ * Mix-adjusted yearly price level and an extrapolated trend (not a market forecast).
+ * Year effect = mean of log(actual / Ridge estimate); Ridge ignores sale year, so the
+ * residual isolates year-to-year movement for the same house features.
+ * The trend is weighted least squares on log level with t-based prediction bands.
+ */
+export function priceTrend(
+  rows,
+  { years = [2006, 2007, 2008, 2009, 2010], horizon = 5, minPerYear = 10 } = {},
+) {
+  const usable = rows.filter((r) => finite(r.SalePrice) && r.predictions?.ridge);
+  if (!usable.length) return null;
+  const baseline = mean(usable.map((r) => r.predictions.ridge.usd));
+  const observed = years.map((year) => {
+    const g = usable.filter((r) => r.YearSold === year);
+    const effect = mean(g.map((r) => Math.log(r.SalePrice) - r.predictions.ridge.log));
+    return { year, n: g.length, level: g.length ? baseline * Math.exp(effect) : null };
+  });
+  const fit = observed.filter((o) => o.n >= minPerYear);
+  if (fit.length < 3)
+    return {
+      observed,
+      baseline,
+      projection: [],
+      reason: 'Needs at least 3 sale years with 10+ sales.',
+    };
+  const x = fit.map((o) => o.year),
+    y = fit.map((o) => Math.log(o.level)),
+    w = fit.map((o) => o.n);
+  const sw = w.reduce((a, b) => a + b, 0),
+    mx = x.reduce((s, v, i) => s + w[i] * v, 0) / sw,
+    my = y.reduce((s, v, i) => s + w[i] * v, 0) / sw,
+    sxx = x.reduce((s, v, i) => s + w[i] * (v - mx) ** 2, 0),
+    slope = x.reduce((s, v, i) => s + w[i] * (v - mx) * (y[i] - my), 0) / sxx,
+    intercept = my - slope * mx,
+    df = fit.length - 2,
+    sse = x.reduce((s, v, i) => s + w[i] * (y[i] - intercept - slope * v) ** 2, 0),
+    // weights are sale counts; scale to an average-weight residual variance
+    s2 = (sse / df) * (fit.length / sw);
+  const t80 = T80[df - 1] ?? 1.282,
+    t95 = T95[df - 1] ?? 1.96;
+  const last = Math.max(...years);
+  const projection = [];
+  for (let year = Math.min(...years); year <= last + horizon; year++) {
+    const fitted = intercept + slope * year;
+    const se = Math.sqrt(
+      s2 * (1 + 1 / fit.length + (year - mx) ** 2 / ((sxx * fit.length) / sw)),
+    );
+    projection.push({
+      year,
+      future: year > last,
+      level: Math.exp(fitted),
+      lo80: Math.exp(fitted - t80 * se),
+      hi80: Math.exp(fitted + t80 * se),
+      lo95: Math.exp(fitted - t95 * se),
+      hi95: Math.exp(fitted + t95 * se),
+    });
+  }
+  return {
+    observed,
+    baseline,
+    projection,
+    annualPct: Math.expm1(slope) * 100,
+    slopeSePct: Math.sqrt(s2 / ((sxx * fit.length) / sw)) * 100,
+    df,
+  };
+}

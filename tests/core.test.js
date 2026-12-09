@@ -14,6 +14,10 @@ import {
   yearlyPriceSummary,
   comparableHouses,
   amenityComparison,
+  priceByLevel,
+  averageStepPct,
+  ridgeUnitEffectPct,
+  priceTrend,
 } from '../dist/js/core.js';
 const rows = [100, 200, 300].map((price, i) => ({
   id: String(i),
@@ -215,4 +219,48 @@ test('partial porch measurements do not invent absence or a complete total', () 
   assert.equal(porch.cells[1].available, true);
   assert.equal(porch.cells[1].detail, '25 sq ft recorded');
   assert.ok(amenityComparison([]).every((r) => r.cells.length === 0));
+});
+
+test('price by level: hand-computed means, steps and small-sample flag', () => {
+  const data = [
+    ...[100, 100, 100, 100, 100].map((SalePrice) => ({ SalePrice, OverallQual: 5 })),
+    ...[150, 150, 150, 150, 150].map((SalePrice) => ({ SalePrice, OverallQual: 6 })),
+    { SalePrice: 900, OverallQual: 9 },
+  ];
+  const levels = priceByLevel(data, 'OverallQual');
+  assert.deepEqual(
+    levels.map((l) => [l.level, l.n, l.reliable]),
+    [
+      [5, 5, true],
+      [6, 5, true],
+      [9, 1, false],
+    ],
+  );
+  assert.equal(levels[1].stepPct, 50);
+  assert.equal(levels[2].stepPct, null);
+  assert.ok(Math.abs(averageStepPct(levels) - 50) < 1e-9);
+});
+
+test('ridge unit effect converts a standardized coefficient to percent per unit', () => {
+  const spec = { numeric: ['A'], scales: [2], coefficients: [Math.log(1.1) * 2] };
+  assert.ok(Math.abs(ridgeUnitEffectPct(spec, 'A') - 10) < 1e-9);
+  assert.equal(ridgeUnitEffectPct(spec, 'B'), null);
+});
+
+test('price trend recovers an exact 5% annual growth', () => {
+  const data = [];
+  for (const year of [2006, 2007, 2008, 2009, 2010])
+    for (let i = 0; i < 12; i++) {
+      const SalePrice = 100000 * 1.05 ** (year - 2006);
+      data.push({
+        SalePrice,
+        YearSold: year,
+        predictions: { ridge: { log: Math.log(100000), usd: 100000 } },
+      });
+    }
+  const t = priceTrend(data);
+  assert.ok(Math.abs(t.annualPct - 5) < 1e-6);
+  const p = t.projection.find((r) => r.year === 2012);
+  assert.ok(Math.abs(p.level - 100000 * 1.05 ** 6) < 1);
+  assert.ok(priceTrend(data.filter((r) => r.YearSold < 2008)).projection.length === 0);
 });

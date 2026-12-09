@@ -1,4 +1,11 @@
-# HouseLens 3 — readable source and project guide
+# Changelog
+
+## Unreleased — visualisation upgrade
+
+- Section 04: price by quality / bedrooms / rooms / baths / fireplaces, with raw step change and the Ridge effect with other inputs held fixed.
+- Section 05: schematic Ames map (neighbourhood bubbles or every house). Positions are approximate and live in `dist/js/geo.js`; the source has no coordinates.
+- Section 06: mix-adjusted yearly price trend, extrapolated five years with 80% / 95% bands. A trend extension of five sale years, not a forecast.
+- New pure functions in `core.js` (`priceByLevel`, `averageStepPct`, `ridgeUnitEffectPct`, `neighborhoodProfile`, `priceTrend`) with 3 new tests. `docs/browser_checks.json` and `docs/VALIDATION.md` predate this change.
 
 - Reformat custom HTML, CSS, JavaScript and Python with consistent indentation and line breaks.
 - Separate DOM helpers, data loading, source labels, property profiles and the optional estimator from the application controller.

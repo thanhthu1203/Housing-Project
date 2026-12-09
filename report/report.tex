@@ -1,0 +1,463 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{lmodern}
+\usepackage[a4paper,margin=20mm,headheight=15pt]{geometry}
+\usepackage{amsmath,graphicx,booktabs,array,float,setspace,xcolor,listings,microtype,caption,fancyhdr,titlesec}
+\usepackage[hidelinks,breaklinks]{hyperref}\usepackage{xurl}
+\definecolor{navy}{HTML}{162F47}\definecolor{pale}{HTML}{EEF3F3}
+\setstretch{1.15}\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\titleformat{\section}{\Large\bfseries\color{navy}}{\thesection}{.7em}{}
+\titleformat{\subsection}{\large\bfseries\color{navy}}{\thesubsection}{.6em}{}
+\captionsetup{font=small,labelfont=bf,skip=5pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily HouseLens 3 / Ames Housing}
+\fancyhead[R]{\small\sffamily Historical USD}
+\fancyfoot[C]{\small\thepage}
+\setlength{\emergencystretch}{3em}
+\lstdefinelanguage{JavaScript}{keywords={const,let,return,if,else,for},sensitive=true,morecomment=[l]{//},morestring=[b]',morestring=[b]"}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,columns=fullflexible,backgroundcolor=\color{pale},frame=single,rulecolor=\color{pale},xleftmargin=4pt,xrightmargin=4pt}
+\hypersetup{pdftitle={HouseLens 3: Prices, Facts and Amenity
+Comparisons},pdfauthor={HouseLens course project}}
+\begin{document}
+\thispagestyle{empty}{\sffamily\bfseries\color{navy}DATA SCIENCE AND DATA VISUALIZATION}\par
+\vspace{18mm}{\fontsize{42}{45}\selectfont\color{navy}HouseLens 3}\par
+\vspace{5mm}{\Large Prices, Property Facts and Amenity Comparisons}\par
+\vspace{5mm}{\large D3.js and JavaScript explorer with one optional Ridge estimator}\par
+\vspace{8mm}
+\noindent
+\colorbox{pale}{
+\parbox{.94\linewidth}{
+\vspace{2mm}\textbf{Ames, Iowa \textbullet\ 2006--2010 \textbullet\ Historical
+USD}\\Observed sales, transparent comparisons and one reproducible estimation model.
+\vspace{2mm}}}
+\subsection*{Abstract}
+This project combines historical housing analysis with an interactive D3.js and JavaScript
+explorer. The full Ames Housing source contains 2,930 residential sales and 82 original
+fields. The interface links observed-price distributions, living-area and neighbourhood
+views, annual mean prices from 2006 to 2010, property profiles and comparisons of
+similarly priced houses. A deterministic search shows up to six alternatives and a
+seven-row amenity matrix distinguishes recorded presence, absence and unknown values. Each
+source property has one recorded sale rather than a complete purchase history. One
+optional Ridge model estimates log sale price from 18 fixed predictors. Training-only
+preprocessing and ten-fold cross-validation select alpha 10; 1,000 conditional bootstrap
+resamples describe coefficient uncertainty. On 586 held-out houses, Ridge achieves log
+RMSE 0.1275, dollar MAE 17,102 and median absolute percentage error 6.60\%.
+Model-comparison, prediction-versus-actual and residual chart code is excluded from the
+interface. Scenario estimates reuse the same Ridge parameters and do not forecast current
+or future markets. Historical, single-city observations support exploratory comparisons,
+not causal effects or transaction appraisals.
+\vfill Prepared 5 December 2026\hfill English course report\par
+\small AI assistance and pending human author review are disclosed in the appendix.
+
+\clearpage
+\begingroup\small\setcounter{tocdepth}{1}\tableofcontents\vspace{5mm}\listoffigures\endgroup{}Reading guide: Sections 1--3 describe the study and analytical methods; Section 4 explains implementation; Section 5 reports computed findings; Sections 6--8 separate verification, limitations and conclusions. This revision implements the requested single-model scope and removes diagnostic-chart presentation code.
+
+
+\clearpage
+\section{Introduction and research questions}HouseLens 3 explores 2,930 historical Ames, Iowa residential sales from 2006--2010 in US dollars. The interface focuses on observed prices, annual means, property facts and amenity comparisons between houses in a stated price window. One optional Ridge estimate can be computed for edited feature inputs. It is a historical feature scenario, not a forecast of future or current market prices. OverallQual measures material and finish quality, not percentage construction completion.
+
+A useful property explorer should answer practical questions: which homes sold at a similar price, how their room counts and amenities differ, and how observed transaction prices vary across years and areas. A technical model leaderboard is not required to answer these questions. The application therefore prioritises observed data and direct comparisons; a single optional estimate remains available for an explicitly edited feature scenario.
+
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{5pt}\caption{Final research questions and evidence.}\begin{tabular}{p{.38\linewidth}p{.55\linewidth}}\toprule Question & Evidence \\ \midrule
+RQ1: How do recorded prices vary? & Distributions, area scatter, annual means and neighbourhood medians \\
+RQ2: What differs at a similar price? & Source profiles, price-neighbour table and amenity matrix \\
+RQ3: What does one Ridge model estimate? & Conditional coefficients, training CV and held-out error \\
+RQ4: What are the practical limits? & Missing-data semantics, group errors and source coverage \\
+\bottomrule\end{tabular}\end{table}
+The term similar price refers to observed historical sale prices, not a model-derived similarity score. The comparison is descriptive and retrospective. It does not identify otherwise identical properties, the financial return from an improvement, or a causal neighbourhood premium. The estimation component follows the same restraint: it reuses historical patterns and does not turn the source into a current listing or valuation service.
+
+The original brief proposed a broader model-comparison interface. The user subsequently requested its removal, deletion of accuracy and residual chart code, one predictive model only, annual price information and feature/amenity comparisons. These explicit scope changes are documented rather than treated as test-driven model selection.
+
+
+\clearpage
+\section{Data and preparation}\subsection*{Accepted source and reproducible provenance}
+The full ames\_raw table in CRAN AmesHousing 0.0.4 has 2,930 sales and 82 original columns. The accepted package declares GPL-2 and distributes raw and processed data. The archive, R object, exported CSV, DESCRIPTION, dictionary, licence text and SHA-256 manifest are retained. The source is not the 1,460-row Kaggle training subset. Exact retrieval details and URLs are in DATA\_SOURCES.md.
+
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{5pt}\caption{Source scope: all 2,930 transactions.}\begin{tabular}{p{.31\linewidth}p{.62\linewidth}}\toprule Item & Recorded scope \\ \midrule
+Rows / original columns & 2,930 / 82 \\
+Geography & Ames, Iowa, United States \\
+Sale years & 2006--2010 \\
+Currency & Historical USD, not inflation-adjusted \\
+Source object & AmesHousing 0.0.4 / ames\_raw \\
+Model predictors & 18: 14 numeric and 4 categorical \\
+Property identifier & One unique PID per source record \\
+\bottomrule\end{tabular}\end{table}
+The CRAN source archive, raw R data object, original DESCRIPTION and dictionary, exported CSV and GPL-2 text are retained. A SHA-256 manifest checks source identity before preparation. CSV export preserves all 82 original fields; normalised names are used by the processing scripts. Retrieval occurred on 4 December 2026 UTC, corresponding to 5 December in Vietnam. The source article is cited rather than redistributed [1,2].
+
+No address geocoding, image scraping, live listing feed or external property attributes are used. The source contains categorical neighbourhood codes rather than coordinates or street addresses. Its years define historical coverage; a random split within those years is not an experiment in forecasting later market prices.
+
+
+\clearpage
+\subsection*{Predictors, source facts and definitions}
+The Ridge model uses the same 18 predeclared predictors: 14 numeric variables and four categorical variables. Numeric inputs are standardized using training means and population standard deviations. Categorical inputs are one-hot encoded with the first training level omitted. KitchenQual maps Po, Fa, TA, Gd and Ex to 1--5. All 82 original fields are available in property profiles; extra source fields used for amenity display are not added to the predictors. IDs, sale price, sale year and LotFrontage are excluded from the model inputs.
+
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{5pt}\caption{The fixed 18 model inputs; source profiles expose the original 82 fields.}\begin{tabular}{p{.21\linewidth}p{.52\linewidth}p{.19\linewidth}}\toprule Group & Variables & Units \\ \midrule
+Size & GrLivArea, TotalBsmtSF, 1stFlrSF, GarageArea, LotArea & Square feet \\
+Rooms & BedroomAbvGr, FullBath, TotRmsAbvGrd & Counts \\
+Quality / condition & OverallQual, OverallCond, KitchenQual & Ordered ratings \\
+Construction / remodel & YearBuilt, YearRemodAdd & Calendar years \\
+Location / type & Neighborhood, HouseStyle, BldgType & Categories \\
+Other & Fireplaces, CentralAir & Count / category \\
+\bottomrule\end{tabular}\end{table}
+BedroomAbvGr counts bedrooms above ground. TotRmsAbvGrd counts above-ground rooms excluding bathrooms; FullBath counts full bathrooms above ground. GrLivArea is above-ground living area. These overlapping room and area measures should not be treated as independent descriptions of a house.
+
+OverallQual describes material and finish quality on a 1--10 scale. OverallCond describes general condition. KitchenQual maps source categories to 1--5. These are quality ratings, not construction completion percentages. Adjacent rating steps are treated as equally spaced by the linear estimator, an assumption that may be imperfect.
+
+Age at sale is sale year minus construction year. The profile does not claim an exact current age for a building that may have changed since the historical observation. Additional amenity fields such as Pool Area, Wood Deck SF and Garage Cars are used for display and comparison, not silently added as model inputs.
+
+
+\clearpage
+\subsection*{Cleaning results and the frozen split}
+Apply fixed rules for exact duplicates, invalid sale price, invalid living area and sale years outside 2006--2010; retain valid extremes. Freeze an 80/20 split with seed 42: 2,344 training and 586 test houses. Fit imputation, scaling and category encoding on training data only and refit them inside each training CV fold. Missing garage or basement area is zero only if absence is confirmed; otherwise use a training median. LotFrontage uses training neighbourhood medians with a global fallback and is not a predictor.
+
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{5pt}\caption{Fixed cleaning rules applied to 2,930 input rows.}\begin{tabular}{lr}\toprule Rule & Rows removed \\ \midrule
+Exact full-row duplicates & 0 \\
+Missing / nonpositive sale price & 0 \\
+Missing / nonpositive living area & 0 \\
+Sale year outside 2006--2010 & 0 \\
+Retained transactions & 2930 \\
+\bottomrule\end{tabular}\end{table}
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{5pt}\caption{Nonzero missingness among model fields and documented LotFrontage; denominator 2,930.}\begin{tabular}{lrrr}\toprule Field & Missing overall & Train filled & Test filled \\ \midrule
+TotalBsmtSF & 1 & 1 & 0 \\
+GarageArea & 1 & 1 & 0 \\
+LotFrontage & 490 & 393 & 97 \\
+\bottomrule\end{tabular}\end{table}
+Every removal count is zero for the accepted snapshot. This observed result does not make validation redundant: separate fixtures exercise duplicates, invalid values and reproducible splitting. Valid large-area and high-price transactions remain in the sample. Full-source missing counts are exported in missing\_values.json.
+
+The stored split has 2,344 training and 586 test houses with seed 42. Neither price-neighbour search nor interface filtering changes this analytical split. Exploratory comparisons can use all observed records, while held-out estimation error in the report uses only the original test subset.
+
+
+\clearpage
+\subsection*{Training-only transformations and source display}
+Preparation produces cleaned.csv with original missingness and display.csv with training-imputed model fields. Cross-validation starts from cleaned.csv and fits the imputer, scaler and encoder separately inside each training fold. This avoids letting validation observations influence a fold training median or feature scale.
+
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{5pt}\caption{Transformation rules fitted from 2,344 training houses.}\begin{tabular}{p{.30\linewidth}p{.63\linewidth}}\toprule Operation & Rule \\ \midrule
+Numeric missingness & Training median if genuinely unknown \\
+Garage / basement area & Zero only when absence is confirmed; otherwise training median \\
+LotFrontage & Training neighbourhood median, fallback global median; not a predictor \\
+Numeric scaling & Subtract training mean, divide by population training SD \\
+Categories & One-hot encoding, first training level omitted \\
+Unknown category & Reference-coded zero vector, as exported for reconstruction \\
+\bottomrule\end{tabular}\end{table}
+For the final training fit (n = 2,344), basement area has median 988 square feet, garage area 476 square feet and LotFrontage a global median of 68 feet. LotFrontage has 393 missing training and 97 missing test values; it remains outside the predictor list.
+
+Profiles and the amenity matrix use original source facts rather than substituting imputed feature values as if they were observed property measurements. Unknown source readings are labelled explicitly. This separation is essential: a model may require a complete numerical input, while a comparison should not invent a real-world facility.
+
+
+\clearpage
+\section{Analytical methods}\subsection*{Observed price summaries and annual means}
+All price summaries describe actual SalePrice. A cohort is defined by neighbourhood, bedrooms, observed price, quality and an area-brush interval. The application applies these conditions jointly before computing counts, arithmetic means, medians and quartiles. Empty cohorts produce N/A, not stale values.
+
+\begin{equation}\overline P_t=\frac{1}{n_t}\sum_{i:YearSold_i=t}P_i,\qquad t\in\{2006,\ldots,2010\}.\end{equation}Annual means use sale year, not construction year. Each point includes its transaction count. All five year labels remain defined, but a year with no matching records has a null mean and no point. The line breaks across that gap rather than imputing a price or connecting an unsupported trend.
+
+A transaction mean is not the mean of neighbourhood means: each included transaction receives equal weight. Counts vary by year, and each year contains a different mix of houses. Consequently, differences between annual means do not measure appreciation of a fixed property or a constant-quality index.
+
+Neighbourhood bars use unadjusted medians and show sample sizes. A high neighbourhood median can reflect larger, newer or higher-quality houses as well as omitted local conditions. The app does not isolate a location-only causal effect.
+
+
+\clearpage
+\subsection*{Price-neighbour search and ranking}
+Yearly observed means group matching SalePrice values by YearSold from 2006 to 2010, with counts and gaps for missing years. Source profiles contain one recorded sale per PID, not a complete purchase history. Price neighbours exclude the selected house, use an exact or stated percentage price window, sort by absolute price difference, living-area difference and numeric ID, and show at most six alternatives. Seven amenity rows use original fields for central air, garage, basement, fireplaces, deck, porch and pool. Recorded presence, recorded absence and insufficient information are separate states. These retrospective comparisons are not causal matches or an appreciation index.
+
+\begin{equation}\mathcal C(h,\tau)=\{i:i\ne h,\ |P_i-P_h|\leq\tau P_h\}.\end{equation}The available tolerances are exact price (zero), 5\%, 10\% and 20\%. The default is 10\%. Candidates use either all source sales or the current filtered cohort. The selected ID is always excluded. Eligible records are sorted first by absolute dollar-price difference, then absolute living-area difference, then numeric ID; the first six are shown.
+
+The ranking is deterministic and contains no learned clustering or second predictive model. A stable tie-break is useful because many prices repeat exactly. No-match windows show an explicit empty state instead of silently expanding the tolerance or inventing alternatives.
+
+Opening an alternative changes the selected profile and recalculates its neighbours. Chart filters remain unchanged. When an all-source alternative lies outside those filters, the profile states this explicitly. Source scope and price window remain visible, preventing an apparently precise comparison from hiding how candidates were chosen.
+
+
+\clearpage
+\subsection*{Amenity states and source uncertainty}
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{5pt}\caption{Seven comparison rows derived from original source facts.}\begin{tabular}{p{.27\linewidth}p{.66\linewidth}}\toprule Amenity & Original source fields \\ \midrule
+Central air & Central Air: Y / N \\
+Garage & Garage Cars and Garage Area \\
+Basement & Total Bsmt SF \\
+Fireplace & Fireplaces \\
+Outdoor deck & Wood Deck SF \\
+Porch / sunroom & Open Porch SF, Enclosed Porch, 3Ssn Porch, Screen Porch \\
+Pool & Pool Area \\
+\bottomrule\end{tabular}\end{table}
+Each house-feature cell has three possible availability states. A recorded positive count or area establishes presence. An explicit zero, or N for central air, establishes recorded absence. Missing, invalid or insufficient readings are unknown. Numeric details such as garage spaces and basement area remain visible in the cell, tooltip and table alternative.
+
+Porches combine several source fields. Any positive recorded component establishes that some porch space exists. If all components are recorded as zero, absence is known. If only zeros and missing components are observed, availability remains unknown. A displayed partial area is labelled as recorded area rather than asserted as a complete total.
+
+These are amenities of the property. The source has no verified distances to schools, transport, shops or other neighbourhood services. Such features are not inferred from a neighbourhood code. The matrix is a source comparison, not a weighted recommendation or universal ranking of better homes.
+
+
+\clearpage
+\subsection*{One optional Ridge estimator}
+Fit one Ridge regression to natural-log SalePrice. Choose alpha from 0.01, 0.1, 1, 10 and 100 using shuffled ten-fold CV on the training set, minimizing mean validation log RMSE with seed 42. Save the choice before evaluating the frozen test set. This delivery does not fit alternate model families or display model-comparison, prediction-versus-actual or residual charts. Browser scenarios reconstruct the same standardized, reference-coded Ridge prediction from exported parameters; filters and scenario edits never retrain it.
+
+\begin{equation}\widehat\beta=\arg\min_{b_0,b}\left\{\sum_{i\in train}(\ln P_i-b_0-x_i^\top b)^2+\alpha\lVert b\rVert_2^2\right\}.\end{equation}The model includes an intercept that is not penalised. Standardising numeric inputs makes the common L2 penalty meaningful across differently scaled variables. Ridge shrinks correlated slopes and can stabilise estimation; it does not remove confounding or turn observational associations into intervention effects [3,4].
+
+The property profile initially shows the saved estimate for that historical record inside an optional collapsed panel. The user can edit all 18 inputs and estimate another feature scenario. The browser applies the exported training means, scales, category references, intercept and coefficients. It performs no fitting, model selection or external AI call.
+
+The feature form is not a time-series forecasting model. Sale year is not a predictor, and inputs use the historical definitions and units. An estimate for an edited configuration should not be advertised as the current or future market value of an actual property.
+
+
+\clearpage
+\subsection*{Cross-validation and conditional coefficient intervals}
+Refit Ridge on 1,000 training-row bootstrap resamples with seed 42, holding the training preprocessing, category references and selected alpha fixed. Percentile 2.5 and 97.5 endpoints form conditional 95\% coefficient intervals; they exclude preprocessing and model-selection uncertainty. A labelled dollar contrast is P0*(exp(beta*increment)-1) at the exponentiated training median log price. These are conditional associations, not causal renovation returns or individual prediction intervals.
+
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{5pt}\caption{Fixed procedure for 2,344 training houses.}\begin{tabular}{p{.36\linewidth}p{.57\linewidth}}\toprule Setting & Frozen choice \\ \midrule
+Training / test & 80/20, seed 42 \\
+Predictive family & Ridge only \\
+Alpha grid & 0.01, 0.1, 1, 10, 100 \\
+Training CV & 10 shuffled folds, seed 42 \\
+Selection criterion & Mean validation log RMSE \\
+Bootstrap & 1,000 training-row resamples, seed 42 \\
+\bottomrule\end{tabular}\end{table}
+For the 2,344 training houses, CV selects alpha 10. The choice is saved before the 586-house held-out evaluation. There is no search across alternative predictive families in this delivery and no new tuning after viewing test results.
+
+Bootstrap draws use the fixed final transformed training design, so coefficient terms retain the same scale and category references across samples. Conditional percentile intervals are useful for cautious interpretation, but they are neither individual-house prediction intervals nor complete uncertainty statements.
+
+
+\clearpage
+\subsection*{Metrics and interpretation on two scales}
+Report held-out log RMSE, log R-squared, dollar MAE, dollar RMSE, median absolute percentage error and mean actual-minus-predicted error for the single Ridge fit. Evaluation is kept in the analytical report rather than in diagnostic dashboard panels. Exponentiation gives a geometric-scale, median-type estimate under a zero-median log-error assumption; no smearing correction for arithmetic-mean dollars is applied. Numeric VIF and subgroup errors provide limited diagnostics; the single random holdout does not establish transfer to new markets.
+
+\begin{align}RMSE_{log}&=\sqrt{n^{-1}\sum_i(\ln P_i-\widehat z_i)^2},\\MAE_{USD}&=n^{-1}\sum_i|P_i-\exp(\widehat z_i)|,\\MdAPE&=100\operatorname{median}_i\frac{|P_i-\exp(\widehat z_i)|}{P_i}.\end{align}Log R-squared compares squared log prediction error with the variation around the test log-price mean. It is not classification accuracy. Dollar RMSE gives larger misses more weight than MAE. Mean signed error can hide large absolute errors because positive and negative values cancel.
+
+The report also inspects error groups by observed price, age and neighbourhood. These descriptive slices of the same held-out sample are not fresh validation experiments; choosing an attractive slice after inspection would introduce selection bias. No diagnostic chart renderer remains in the application.
+
+Exponentiating an estimated expected log price does not generally produce expected arithmetic-mean dollars. No smearing correction is applied. Coefficient-to-dollar contrasts use a stated training price anchor, and are reference-dependent conditional associations rather than additive renovation returns.
+
+
+\clearpage
+\section{System and visualization design}\begin{table}[H]\centering\small\setlength{\tabcolsep}{5pt}\caption{Code responsibilities and data flow.}\begin{tabular}{p{.32\linewidth}p{.61\linewidth}}\toprule Layer & Responsibility \\ \midrule
+prepare.py & Source hash, validation, frozen split and imputation audit \\
+model.py & One Ridge grid, CV, bootstrap, coefficients and held-out metrics \\
+enrich\_properties.py & Join all original fields and the single recorded sale by ID \\
+core.js & Pure summaries, filters, yearly means, neighbours and amenity states \\
+charts.js & Observed-data charts and amenity matrix only \\
+app.js & Shared state, filter events and view coordination \\
+profile.js / estimator.js & Source facts/comparisons and one optional Ridge form \\
+dom.js / data.js / labels.js & UI helpers, server/offline loading and source labels \\
+templates/about.html & Project introduction, data and eleven feature guides \\
+make\_preview.py & Embed local assets and JSON into OPEN\_HouseLens\_v3.html \\
+\bottomrule\end{tabular}\end{table}
+Python owns model fitting and auditable exports. The browser owns observed-data filtering, comparison and deterministic reconstruction of one optional estimate. The same pure core supplies both graphical values and table alternatives. No database, runtime CDN, build step or external AI API is required to view the included results.
+
+About this project introduces the purpose, role, source and units, then explains all eleven groups of controls and views on index.html. Detailed analytical notes remain in an expandable section. Custom HTML, CSS, JavaScript and Python use consistent formatting; the profile and optional estimator are separate modules.
+
+Only Ridge is fitted and exported. The former alternative-model training and comparison code has been removed. Source data, configuration, split, metrics, coefficients and predictions remain available for inspection. Displaying extra source facts does not expand the fixed model feature list.
+
+A new versioned entry filename and visible HouseLens 3 stamp distinguish this release from earlier downloads. The server-based source and standalone HTML share the same rendering and analytical code.
+
+
+\clearpage
+\subsection*{D3 mechanisms and interaction}
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{5pt}\caption{Actual D3 renderers in charts.js [5].}\begin{tabular}{p{.35\linewidth}p{.58\linewidth}}\toprule Function & Encoding and mechanism \\ \midrule
+renderScatter & Linear area/price axes, sequential quality colour, keyed data join and brushX \\
+renderYearlyPrices & Year/price axes, five observed means, counts and missing-year gaps \\
+renderNeighborhood & Sorted observed medians with counts and band positions \\
+renderDistribution & Observed-price histogram with counts \\
+renderAmenityComparison & Band axes for houses/amenities, labelled three-state cells and source details \\
+\bottomrule\end{tabular}\end{table}
+\begin{lstlisting}[language=JavaScript]
+const update = root.selectAll('.scatter-point')
+  .data(rows, d => d.id);
+update.exit().remove();
+const nodes = update.enter().append('path')
+  .attr('class', 'point scatter-point').merge(update);
+\end{lstlisting}Stable IDs preserve element identity as filters change. The living-area brush has its own strip below the scatter, leaving points selectable. Native controls have visible labels; point and matrix interactions support keyboard paths. Colour is supplemented with Yes, No and Unknown text, source detail labels, focus tooltips and table alternatives.
+
+The deleted model-comparison, prediction-versus-actual, coefficient-chart and residual-chart markup, listeners and rendering functions are not merely hidden with CSS. Numerical evaluation remains in the report. Narrow layouts use panel-level horizontal scrolling so tables and matrix labels do not force page overflow.
+
+
+\clearpage
+\subsection*{Property profile and the delivered interface}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=.36\textheight,keepaspectratio]{figures/dashboard.png}\caption{HouseLens 3 main interface. Source: AmesHousing 0.0.4; all 2,930 observed transactions. Summary cards use observed prices and area, without model-error panels.}\end{figure}A selected profile shows bedrooms, rooms excluding bathrooms, bathrooms, location category, age at sale, construction/remodel years, quality, living/lot/basement area, garage facts, style and parcel identifier. All 82 original fields remain accessible in an expandable table. A recorded sale lists its month, year, price, type and condition.
+
+Every PID is unique in the 2,930-house source. Consequently, the app does not fabricate prior purchases, owners, exact street addresses or a full timeline. It also contains no property-photo feature, as the user clarified that no photos should be added.
+
+The default workflow is observed-price exploration and same-price comparison. The Ridge scenario panel is optional and closed initially. Changing it does not change the observed comparison anchor or quietly recalculate the price-neighbour list from a model estimate.
+
+
+\clearpage
+\section{Computed results}\subsection*{RQ1: Overall observed prices and area}
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{5pt}\caption{Historical price distribution; n = 2,930 sales.}\begin{tabular}{lr}\toprule Statistic & Observed USD \\ \midrule
+Count & 2930 \\
+Mean & 180,796 \\
+Median & 160,000 \\
+25th percentile & 129,500 \\
+75th percentile & 213,500 \\
+Minimum & 12,789 \\
+Maximum & 755,000 \\
+\bottomrule\end{tabular}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=.29\textheight,keepaspectratio]{figures/area_price.pdf}\caption{Observed area versus price. Source: AmesHousing 0.0.4; n = 2,930 sales; colour represents material/finish quality.}\end{figure}
+Among the 2,930 transactions, the mean exceeds the median and the upper price range is long. Similar living areas are associated with substantially different prices and quality ratings. Valid large-area observations remain visible; the analysis does not remove difficult observations to improve apparent performance.
+
+
+\clearpage
+\subsection*{RQ1: Annual observed mean prices}
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{5pt}\caption{All 2,930 sales partitioned by YearSold.}\begin{tabular}{lrr}\toprule Sale year & Sales n & Mean price USD \\ \midrule
+2006 & 625 & 181,762 \\
+2007 & 694 & 185,138 \\
+2008 & 622 & 178,842 \\
+2009 & 648 & 181,405 \\
+2010 & 341 & 172,598 \\
+\bottomrule\end{tabular}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=.33\textheight,keepaspectratio]{figures/yearly_prices.pdf}\caption{Observed arithmetic mean by sale year. Source: AmesHousing 0.0.4; n = 2,930 sales, with per-year counts.}\end{figure}
+For the 2,930 observed sales, 2007 has the highest annual mean, 185,138 USD (n = 694), and 2010 the lowest, 172,598 USD (n = 341). The remaining annual means are 181,762 USD in 2006 (n = 625), 178,842 USD in 2008 (n = 622), and 181,405 USD in 2009 (n = 648).
+
+These different transaction groups do not establish changes in the value of a fixed house. Cohort filters recompute the same arithmetic summaries, while absent years produce gaps. Observed prices and optional Ridge estimates remain separate.
+
+
+\clearpage
+\subsection*{RQ1: Neighbourhood composition}
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{5pt}\caption{Six largest observed neighbourhood medians within 2,930 source sales.}\begin{tabular}{lrr}\toprule Neighbourhood & Sales n & Median USD \\ \midrule
+StoneBr & 51 & 319,000 \\
+NridgHt & 166 & 317,750 \\
+NoRidge & 71 & 302,000 \\
+GrnHill & 2 & 280,000 \\
+Veenker & 24 & 250,250 \\
+Timber & 72 & 232,106 \\
+\bottomrule\end{tabular}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=.42\textheight,keepaspectratio]{figures/neighborhoods.pdf}\caption{Sorted neighbourhood medians and counts. Source: AmesHousing 0.0.4; all 2,930 sales.}\end{figure}
+Within the 2,930-house source, StoneBr has the highest observed neighbourhood median, 319,000 USD (n = 51). The comparison is unadjusted and combines differences in size, quality, age and other recorded or unobserved factors. Sample counts are essential context rather than decorative labels.
+
+
+\clearpage
+\subsection*{RQ2: Same-price features and amenities}
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{5pt}\caption{Selected example and first three price neighbours; candidates from all 2,930 sales, tolerance 10\%.}\begin{tabular}{lrrrr}\toprule House & Price USD & Beds & Area sq ft & Neighbourhood \\ \midrule
+1 & 215,000 & 3 & 1656 & NAmes \\
+1190 & 215,000 & 4 & 1620 & NWAmes \\
+374 & 215,000 & 3 & 1602 & NWAmes \\
+1780 & 215,000 & 3 & 1534 & Somerst \\
+\bottomrule\end{tabular}\end{table}
+\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=.35\textheight,keepaspectratio]{figures/amenity_comparison.pdf}\caption{Source amenity matrix for one selected house and six price neighbours (n = 7). Source: AmesHousing 0.0.4; original facts, no imputed amenity readings.}\end{figure}
+For the selected example (house 1, n = 1), the actual sale price is 215,000 USD, with three bedrooms, 1,656 square feet of living area and neighbourhood NAmes. Its first six price neighbours also sold for 215,000 USD, yet differ in room count, location, area and age. The displayed exact-price ties are observed data, not fabricated comparables.
+
+Across this seven-house example, central air, garage, basement and fireplace presence are shared, while deck and porch availability vary. No pool is recorded for these seven houses. The complete table and cell details expose quantitative differences such as garage capacity and basement area even when availability is shared.
+
+
+\clearpage
+\subsection*{RQ3: Conditional Ridge associations}
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{5pt}\caption{Ridge finite contrasts at the 160,000 USD training anchor; n = 2,344; 1,000 conditional bootstrap draws.}\begin{tabular}{p{.40\linewidth}rp{.32\linewidth}}\toprule Feature / increment & Contrast USD & Conditional 95\% interval USD \\ \midrule
+GrLivArea +100 sq ft & 3,700 & 2,829 to 4,608 \\
+TotalBsmtSF +100 sq ft & 1,601 & 395 to 2,836 \\
+1stFlrSF +100 sq ft & -480 & -1,386 to 435 \\
+GarageArea +100 sq ft & 2,388 & 1,414 to 3,274 \\
+LotArea +1000 sq ft & 325 & 94 to 627 \\
+BedroomAbvGr +1 count & -373 & -3,891 to 2,838 \\
+FullBath +1 count & 4,489 & -197 to 8,877 \\
+TotRmsAbvGrd +1 count & 116 & -1,481 to 1,762 \\
+OverallQual +1 quality point & 12,636 & 10,177 to 15,063 \\
+OverallCond +1 quality point & 7,497 & 5,928 to 9,421 \\
+YearBuilt +10 years & 4,274 & 3,220 to 5,464 \\
+YearRemodAdd +10 years & 1,192 & 402 to 1,910 \\
+Fireplaces +1 count & 7,603 & 4,844 to 10,133 \\
+KitchenQual +1 quality point & 7,187 & 4,800 to 9,449 \\
+\bottomrule\end{tabular}\end{table}
+For the 2,344-house training fit, a one-point OverallQual contrast is 12,636 USD at the stated anchor, with conditional interval 10,177--15,063 USD. A 100-square-foot living-area contrast is 3,700 USD, with interval 2,829--4,608 USD. These labelled increments are different scales and should not be ranked as a universal feature-importance score.
+
+For the same 2,344-house fit, bedroom count, total rooms and first-floor area have intervals spanning zero. Their conditional slopes hold other overlapping size and room variables fixed. They do not show that rooms never matter or that a physical room addition reduces a sale price.
+
+
+\clearpage
+\subsection*{RQ3: Single-model held-out evaluation}
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{5pt}\caption{One final evaluation on 586 frozen held-out houses; no comparison across predictive families.}\begin{tabular}{lr}\toprule Metric & Ridge result \\ \midrule
+Held-out houses & 586 \\
+Log RMSE & 0.1275 \\
+Dollar MAE & 17,102 \\
+Dollar RMSE & 33,351 \\
+MdAPE \% & 6.60 \\
+Log R-squared & 0.9121 \\
+Mean actual-minus-predicted USD & 2,991 \\
+\bottomrule\end{tabular}\end{table}
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{5pt}\caption{Chosen-alpha ten-fold CV on 2,344 training houses; selection-CV estimates, not nested-CV estimates.}\begin{tabular}{lr}\toprule Training CV metric & Mean +/- fold SD \\ \midrule
+Log RMSE & 0.1455 +/- 0.0505 \\
+Dollar MAE & 17,642 +/- 5,318 \\
+MdAPE \% & 7.00 +/- 0.51 \\
+\bottomrule\end{tabular}\end{table}
+On 586 held-out houses, MAE 17,102 USD describes average absolute error, not an error bound for each property. MdAPE 6.60\% is a different summary, the median absolute percentage error. Log R-squared 0.9121 is not 91.21\% classification accuracy. These figures do not establish forecasting ability beyond the source city and period.
+
+Among the same 586 test houses, the 65 sales of at least 300,000 USD have MAE 45,631 USD and mean under-prediction 37,429 USD. This outcome-defined subgroup is exploratory. The maximum numeric VIF on the 2,344-house training design is about 5.210; no predeclared numeric term crosses 10.
+
+
+\clearpage
+\section{Verification}\begin{table}[H]\centering\small\setlength{\tabcolsep}{5pt}\caption{Executed checks; exact receipts and environment versions are retained in docs/.}\begin{tabular}{p{.37\linewidth}p{.56\linewidth}}\toprule Check & Executed result \\ \midrule
+JavaScript fixtures & 17 passed \\
+Python fixtures & 10 passed \\
+Cross-language reconstruction & All 2,930 Ridge predictions match within 1e-6 log units \\
+Real Chromium integration & 97 checks passed \\
+Source identity & Retained raw file SHA-256 hashes match \\
+Responsive layouts & 768 px and 390 px, panel overflow contained \\
+\bottomrule\end{tabular}\end{table}
+Fixtures verify means, medians, filters, annual means, null years, exact/tolerance price matching, selected-ID exclusion, deterministic ranking and amenity missing-data semantics. Python fixtures cover preparation and splitting, a hand-computed error, a Ridge closed-form example, single-model exports and finite bootstrap intervals.
+
+The browser opens the actual module application and standalone v3 HTML. Checks verify that removed panel IDs and rendering functions are absent; exercise native controls, keyboard selection, a real area brush, source profiles, price windows, candidate scopes and peer navigation; compare annual means and amenity states against independent Python calculations; and validate scenario reconstruction for both unchanged and edited features.
+
+All 2,930 exported Ridge predictions agree with JavaScript reconstruction, with maximum log difference about 1.78e-15. Tests do not certify human usability, screen-reader accessibility, every browser or external validity. Firefox and Edge were not executed. Human team review is pending.
+
+
+\clearpage
+\section{Limitations and responsible use}Ames is one city in a historical period, with no verified current prices, exact street addresses, ownership history, complete purchase history or property photographs. Nearby school, transport, environmental and air-quality measurements, financing, negotiation and seller motivation are absent. Neighbourhood may proxy for unobserved socio-economic factors. Similar prices do not imply equivalent properties; optional estimates are not transaction appraisals. Human team review, usability evaluation, assistive-technology testing and external validation remain pending.
+
+The source describes transactions from one city and historical period. Nominal USD is not inflation-adjusted. A random within-source holdout may benefit from shared market conditions across training and test records, unlike a later-year or different-city deployment. A new market requires newly licensed data, compatible definitions and independent validation.
+
+Amenity comparisons are only as complete as their original readings. A missing facility measurement is not automatically absence. Similar prices can hide large differences in size, type, age, transaction conditions and unobserved characteristics. The deterministic search is not a professional comparable-sales adjustment or an economic recommendation.
+
+One unique PID occurs per source record, so earlier and later purchases cannot be reconstructed. No property photographs are supplied and none are added in this version. Extra geographic or environmental covariates would require a verified external join and a new documented analysis, not assumptions from neighbourhood names.
+
+Ridge assumes a linear conditional log-price relationship after encoding and treats ordinal ratings numerically. Conditional bootstrap intervals ignore preprocessing and alpha-selection uncertainty. Exponentiation is not an arithmetic-mean bias correction. Optional scenarios may combine attributes in configurations rare or absent in the training sample.
+
+
+\clearpage
+\section{Conclusion and practical application}HouseLens 3 answers the requested housing-exploration workflow using observed prices, annual means, source profiles and comparisons of houses within a stated price window. The seven-row amenity matrix makes property trade-offs visible and separates recorded absence from unknown information. No model-comparison, accuracy or residual-chart code remains in the interface.
+
+The optional estimation component uses one Ridge fit only. With 2,344 training and 586 test houses, alpha 10 is selected using training CV. Held-out MAE is 17,102 USD and MdAPE 6.60\%. These historical findings support a reproducible educational application, not current-market valuation advice or a promise of future prices.
+
+\subsection*{Suggested demonstration}
+Open OPEN\_HouseLens\_v3.html, filter bedrooms and neighbourhood, inspect the annual mean-price line, then select a house. Read its actual price, room counts, area, location and recorded sale. Choose exact price or a percentage window and compare the amenity rows; open another house to inspect the differences. Optionally edit all 18 estimation inputs and explain that the same Ridge parameters are reused.
+
+\subsection*{Focused next work}
+Potential extensions include verified local-market transactions, out-of-time evaluation, spatially aware validation and a task-based usability study. A proposed user protocol asks volunteers to locate same-price houses, explain an unknown amenity and distinguish observed price from an optional estimate. No participant results or external-market accuracy are claimed.
+
+
+\clearpage
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{9}\small
+\bibitem{data} M. Kuhn and contributors, \textit{AmesHousing: The Ames Iowa Housing Data},
+version 0.0.4, CRAN. \url{https://cran.r-project.org/package=AmesHousing}. Accepted
+archive: \url{https://cran.r-project.org/src/contrib/AmesHousing_0.0.4.tar.gz}. GPL-2;
+source DESCRIPTION, dictionary and licence retained. Retrieved 4 December 2026 UTC.
+\bibitem{decock} D. De Cock, ``Ames, Iowa: Alternative to the Boston Housing data as an
+end of semester regression project,'' \textit{Journal of Statistics Education}, vol. 19,
+no. 3, 2011. \url{https://jse.amstat.org/v19n3/decock.pdf}.
+\bibitem{ridge} Scikit-learn developers, ``Ridge,'' API documentation.
+\url{https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Ridge.html}.
+Consulted 5 December 2026 (Vietnam).
+\bibitem{sklearn} F. Pedregosa \textit{et al.}, ``Scikit-learn: Machine learning in
+Python,'' \textit{Journal of Machine Learning Research}, vol. 12, pp. 2825--2830, 2011.
+\url{https://jmlr.org/papers/v12/pedregosa11a.html}.
+\bibitem{d3} M. Bostock and D3 contributors, \textit{D3 documentation}. Consulted pages:
+\url{https://d3js.org/d3-scale/linear}; \url{https://d3js.org/d3-scale/band};
+\url{https://d3js.org/d3-selection/joining}; \url{https://d3js.org/d3-brush};
+\url{https://d3js.org/d3-shape/line}; \url{https://d3js.org/d3-format}. Local runtime D3
+7.9.0, ISC licence. Consulted 5 December 2026 (Vietnam).
+\end{thebibliography}
+\clearpage
+\section*{Appendix: Reproduction and AI use}\addcontentsline{toc}{section}{Appendix: Reproduction and AI use}\begin{lstlisting}[language=bash]
+python -m pip install -r requirements.txt
+python scripts/run_pipeline.py
+python scripts/serve.py
+node --test tests/core.test.js
+python -m unittest discover -s tests -p 'test_*.py'
+\end{lstlisting}For direct viewing, open OPEN\_HouseLens\_v3.html. The static source is dist/index.html; the Python server is required for its local JSON and ES modules. The single pipeline command prepares the source, fits Ridge, exports and enriches records, checks JavaScript reconstruction and regenerates About this project and the standalone page.
+
+\begin{table}[H]\centering\small\setlength{\tabcolsep}{5pt}\caption{Repository map.}\begin{tabular}{p{.32\linewidth}p{.61\linewidth}}\toprule Location & Purpose \\ \midrule
+config/study.json & Fixed feature, split, alpha-grid and scope choices \\
+data/processed/ & Audit, split, one-model outputs and original source profiles \\
+tests/ & Pure JavaScript and Python fixtures \\
+docs/ & Verification receipts, defence preparation and source guide \\
+report/ & English LaTeX source, compiled PDF and final-app figures \\
+\bottomrule\end{tabular}\end{table}
+\subsection*{AI-use disclosure}
+AI assistance was used to draft and revise the data pipeline, JavaScript core, D3 interface, tests and documents. Executed numerical and browser checks are documented, but they do not replace author understanding. Human team review is pending. Student authors must review the source, reproduce results, personalise authorship details and confirm their understanding before submission under course rules.
+
+The final scope follows the user requests: one Ridge model, no model-comparison or diagnostic-chart display code, annual observed prices, source profiles and similar-price amenity comparisons. No property photos or unobserved purchase history are fabricated.
+
+
+\end{document}
